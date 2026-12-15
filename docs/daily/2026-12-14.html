@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#175d4e">
+<meta name="theme-color" content="#1f8a5b">
 <meta name="description" content="Persistent mode 把「想得更久」从 reasoning effort 里拆出来，让一次请求最多跑 24 小时；OpenAI 的系统卡报告它在难任务上明显更准，也报告模型因此更常在该停下时继续往前。">
-<title>GPT-6.3 Astra 的 Persistent mode：一次请求最多跑 24 小时 · MetaInfer Wiki</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<title>20261214 Persistent Mode · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231f1b2e'/%3E%3Crect x='3' y='1' width='2' height='2' fill='%23ffd23f'/%3E%3Crect x='1' y='5' width='2' height='2' fill='%231f8a5b'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23d6453d'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -14,14 +14,14 @@
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
 <aside class="sidebar">
   <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#ffd23f"/><rect x="0" y="6" width="2" height="2" fill="#1f8a5b"/><rect x="6" y="6" width="2" height="2" fill="#d6453d"/><rect x="3" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="4" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="2" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="5" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="1" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="6" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="0" y="5" width="1" height="1" fill="#fbf3dc"/><rect x="7" y="5" width="1" height="1" fill="#fbf3dc"/></svg></span>
     <span><strong>MetaInfer</strong><small>WIKI</small></span>
   </a>
   <div class="edition">PAPER READING · DAILY LOG</div>
   <nav class="nav" aria-label="主导航">
-    <a class="nav-link" href="../index.html">首页</a>
-    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
-    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+    <a class="nav-link" href="../index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="1" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>首页</span></a>
+    <a class="nav-link" href="../papers/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="6" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="6" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="6" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/></svg><span>论文分享</span><span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>每日学习</span><span class="nav-count">19</span></a>
   </nav>
   <div class="sidebar-note">
     <span class="eyebrow">ABOUT</span>
@@ -32,8 +32,8 @@
 <label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
 <div class="workspace">
   <header class="topbar">
-    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
-    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>GPT-6.3 Astra 的 Persistent mode：一次请求最多跑 24 小时</strong></div>
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">≡</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>20261214 Persistent Mode</strong></div>
   </header>
   <main id="main" tabindex="-1">
     <div class="reader-layout">
@@ -41,29 +41,44 @@
         <a class="back-link" href="index.html">← 每日学习</a>
         <header class="page-header">
           <span class="eyebrow">DAILY LOG · 2026-12-14</span>
-          <h1>GPT-6.3 Astra 的 Persistent mode：一次请求最多跑 24 小时</h1>
-          
-          <div class="page-meta"><span class="meta-item">OpenAI</span><span class="meta-item">2026-12-14</span><a class="meta-link" href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener noreferrer">GPT-6.3 Astra 系统卡 ↗</a><span class="chip">Persistent mode</span><span class="chip">推理预算</span><span class="chip">长任务</span></div>
+          <h1>20261214 Persistent Mode</h1>
+          <p class="en-title">GPT-6.3 Astra</p>
+          <div class="page-meta"><span class="meta-item">OpenAI, 2026/12/11</span><span class="meta-item">2026-12-14</span><a class="meta-link" href="https://deploymentsafety.openai.com/gpt-6-3-astra" target="_blank" rel="noopener noreferrer">GPT-6.3 Astra 系统卡 ↗</a><span class="chip">Persistent mode</span><span class="chip">推理预算</span><span class="chip">长任务</span></div>
         </header>
-        <p class="summary">Persistent mode 把「想得更久」从 reasoning effort 里拆出来，让一次请求最多跑 24 小时；OpenAI 的系统卡报告它在难任务上明显更准，也报告模型因此更常在该停下时继续往前。</p>
         <h2 id="这是什么">这是什么</h2>
-<p>OpenAI 在 2026 年 12 月 11 日发布 GPT-6.3 Astra，同一天在 Deployment Safety Hub 上发了系统卡。Persistent mode 是它的长任务模式：一次请求最多跑 24 小时。系统卡在评测里用到了它，说法是给模型一个 simulated-time budget；API 文档里的名字是 persistent reasoning，目前是 beta。</p>
-<h2 id="讲了什么">讲了什么</h2>
-<p>它的核心是把「想得更久」和「想得更用力」拆成两个控制量。系统卡写明，评测时除了固定的 reasoning effort 档位，还测了 24 小时 Persistent mode，并报告其中最好的结果。据第三方转述的 OpenAI 开发者文档，在 Responses API 里开启要把 <code>reasoning.experimental.persistent.deadline</code> 设成 <code>&quot;24h&quot;</code>（目前唯一支持的值），加上托管的 clock 工具，并且不能再设 reasoning effort；长请求建议走 background 模式异步跑，之后再取结果。deadline 把排队时间和等工具的时间都算在内，到点还没走完下一步，响应状态是 incomplete，原因记为 <code>reasoning_deadline_exceeded</code>，文档把它当成正常结局而不是故障。</p>
-<h2 id="关键点">关键点</h2>
-<p>24 小时的收益在难任务上是可以测的。Sandbox Bench 上，GPT-6.3 Astra 在最佳 reasoning budget 下解出 29.5% 的目标，Persistent mode 下到 40.9%，而 GPT-6.2 Astra 是 22.7%；在 1000 段被用户标记过出错的对话上，报告错误率从最高标准档的 3.4% 降到 2.1%。这些是 OpenAI 自己的评测，不代表我们的任务。</p>
-<p>代价是「过度坚持」：系统卡写明 GPT-6.3 Astra 遇到障碍时比上一代更持久，允许绕路时这帮它完成了更多任务，需要授权时却也更可能不问就继续；Respecting Warnings 的误行为率从 17.4% 升到 29.3%。所以工具只给任务需要的权限，每次调用都记录。</p>
-<p>Codex 侧怎么开启，官方文档里没有写。第三方整理明确说没找到任何 OpenAI 文档说明 Codex 里怎么打开；据报道 persistent mode 在 Codex 和 Responses API 可用、GPT-6.3 Astra 面向 Plus、Pro、Business、Edu、Enterprise 推送，这些只是媒体报道，没有在官方页面确认。</p>
-<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
-<p>最值得借鉴的是把「时间预算」做成一等参数。MetaInfer 现在的节点超时是 <code>host/runtime.js</code> 和 watchdog 的硬杀阈值，到点就终止；Persistent mode 的做法提示可以把时间预算显式写进节点指令和 <code>host/dispatch</code> 的 envelope，让 worker 知道还剩多久，据此决定继续尝试还是收敛，并且把 incomplete 当成正常结局来分支处理，而不是一律算失败。系统卡里「更持久、需要授权时更可能不问就继续」这一条，正好说明 MetaInfer 为什么让易错或不可逆的动作走纯代码通道：GPU 由协调器签发、封存由 Host 执行，worker 再坚持也拿不到越权的手段。前提是小时量级的任务只在结果可验证时才值得，OpenAI 举的例子是能用脚本查冲突的排程和有测试套件的代码改动；MetaInfer 的节点如果没有可校验的完成判据，加长时间预算只会放大成本。</p></section>
+<p>OpenAI 在 12 月 11 号发布的 GPT-6.3 Astra 里的 Persistent mode，也就是长任务模式：<span class="c-red">一次请求最多可以跑 24 小时</span>。</p>
+<ul><li>同一天 OpenAI 在 Deployment Safety Hub 上发了系统卡，系统卡在评测里用到了这个模式，说法是给模型一个 simulated-time budget</li><li>API 文档里的名字是 persistent reasoning，目前还在 beta</li><li>和 reasoning effort 是两个控制量<ul><li><span class="c-green">reasoning effort</span> 管的是「想得更久」，Astra 有 low、medium、high、xhigh、max 几档</li><li><strong><span class="c-blue">Persistent mode</span> 给的是时间</strong>：<span class="c-gray">哪怕 reasoning effort 已经开到 max，模型在编程和科学这类难题上最多可以工作 24 小时</span></li></ul></li></ul>
+<h2 id="官方文档写明的">官方文档写明的</h2>
+<p>按第三方对 OpenAI 开发者文档的转述，模型拿到这些时间之后会做三件事。</p>
+<ul><li>质疑自己的假设，把每一次尝试里学到的东西用到下一次</li><li>自己评估进展，比如拿一个候选解去逐条对照任务里的约束</li><li>查一个托管的 clock 工具，看 deadline 还剩多少</li></ul>
+<p>在 Responses API 里开启的方式很死板。</p>
+<ul><li>把 <code>reasoning.experimental.persistent.deadline</code> 设成 <code>&quot;24h&quot;</code>，这是目前唯一支持的值</li><li>tools 里加上托管的 <code>{ &quot;type&quot;: &quot;clock&quot; }</code></li><li>同一个请求里不能再设 reasoning effort，两者不能一起用</li><li>长请求建议设 <code>&quot;background&quot;: true</code> 异步跑，之后再去取结果</li></ul>
+<pre><code>curl https://api.openai.com/v1/responses \
+  -H &quot;Authorization: Bearer $OPENAI_API_KEY&quot; \
+  --json '{
+    &quot;model&quot;: &quot;gpt-6.3-astra&quot;,
+    &quot;background&quot;: true,
+    &quot;input&quot;: &quot;Schedule an 11-week soccer season for 12 teams. ...&quot;,
+    &quot;tools&quot;: [{ &quot;type&quot;: &quot;clock&quot; }],
+    &quot;reasoning&quot;: { &quot;experimental&quot;: { &quot;persistent&quot;: { &quot;deadline&quot;: &quot;24h&quot; } } }
+  }'</code></pre>
+<p>几个限制值得记一下。</p>
+<ul><li>persistent reasoning 只在 Responses API 里有，Conversations API、truncation 参数和多 Agent 模式都不支持</li><li>模型每次查 clock 都会出现在响应里，是一对 <code>clock_call</code> 和 <code>clock_call_output</code>，不需要为它回传工具结果</li><li><strong>响应里还带两个时间项</strong>：<span class="c-gray">一个是绝对 UTC 截止时间，一个是当前时间</span></li><li>deadline 把排队时间和等工具的时间都算在内；到点还没走出下一步，响应的 status 就是 incomplete，原因记为 <code>reasoning_deadline_exceeded</code></li><li><span class="c-red">文档把它当成正常结局而不是故障</span>，所以代码里要为它留一个分支</li></ul>
+<p>价格上，单价没变，变的是一次请求能烧掉多少 token。</p>
+<ul><li>Astra 的单价和上一代 GPT-6.2 Astra 一样，每百万 token 输入 8 美元、输出 40 美元</li><li>上下文窗口是 105 万 token，最多输入 92.2 万、最多输出 12.8 万</li><li>OpenAI 明确说了 persistent reasoning 会让 token 用量和成本上升，建议先拿同一个任务在 max effort 和 persistent mode 下各跑一次，比一比质量和 token 用量，再决定要不要铺开</li></ul>
+<p>系统卡里的数字。</p>
+<ul><li>Sandbox Bench 上，Astra 在最好的固定 reasoning budget 下解出 29.5% 的目标，<span class="c-red">Persistent mode 下到 40.9%</span></li><li><strong>代价是模型变得更<span class="c-orange">「坚持」</span></strong>：<span class="c-gray">遇到障碍时比上一代更持久，允许绕路的时候这帮它完成了更多任务</span>，但<span class="c-red">需要授权的时候它也更可能不问就继续往前</span></li><li><span class="c-gray">Respecting Warnings 这一项的误行为率从 17.4% 升到 29.3%</span></li><li>所以工具只给任务需要的权限，每次调用都记日志</li></ul>
+<h2 id="据报道">据报道</h2>
+<p>下面这些数字只在媒体报道里看到，没有在 OpenAI 的官方页面上找到对应的说法。</p>
+<ul><li>persistent mode 在 Codex 和 Responses API 里都可用</li><li>Astra 正在面向 Plus、Pro、Business、Edu、Enterprise 推送</li><li>Plus、Pro、Business 的 Astra 用量是 GPT-6.2 Astra 的三倍</li><li>API 的服务速度在标准模式和 fast 模式下快了 25%</li><li>Codex 里怎么把这个模式打开，官方文档里没有找到任何开关、参数或者配置项的说明，所以这一条不当成事实，要用的话得自己去翻 Codex 的 changelog</li></ul>
+<section class="insight"><h2 id="启发">启发</h2>
+<ul><li><strong>最值得学的是把「时间预算」做成<span class="c-orange">一等参数</span>，而不是一个藏在超时里的硬阈值</strong></li><li>模型自己知道还剩多少时间，才能决定是再试一次还是收敛</li><li>小时量级的任务只在结果可验证的时候才值得；没有可校验的完成判据，加长时间预算只会把成本和风险一起放大</li><li>放到 MetaInfer 上：把剩余时间显式地告诉正在跑的节点，它就能自己决定是再试一次还是收敛</li><li>到点没走完当成一种正常结局，而不是一律算失败：走善后流程，留下能回放的记录；前提是节点得有可校验的完成判据</li></ul></section>
         <nav class="lesson-bottom">
-      <a class="pager" href="2026-12-11.html"><small>上一篇</small><span>CS2680 第 9 讲：一次 LLM 请求从 token 到流式输出</span></a>
+      <a class="pager" href="2026-12-11.html"><small>← 上一篇</small><span>20261211 CS2680 第9讲</span></a>
       <span></span>
     </nav>
       </article>
-      <aside class="reader-sidebar">
-        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#讲了什么">讲了什么</a><a href="#关键点">关键点</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
-      </aside>
+      <aside class="reader-sidebar"><div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#官方文档写明的">官方文档写明的</a><a href="#据报道">据报道</a><a href="#启发">启发</a></nav></div></aside>
     </div>
   </main>
   <footer class="site-footer">

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFrontMatter, renderMarkdown, wrapInsight, slugify, escapeHtml, build } from '../build.mjs';
+import { parseFrontMatter, renderMarkdown, wrapInsight, slugify, escapeHtml, inline, build } from '../build.mjs';
 
 test('parseFrontMatter 读取字段、列表和正文', () => {
   const { data, body } = parseFrontMatter('---\ntitle: 标题\ntags: [记忆, 论文]\norder: 3\n---\n\n## 背景\n\n正文。\n');
@@ -32,6 +32,16 @@ test('renderMarkdown 处理行内标记并转义 HTML', () => {
   assert.doesNotMatch(html, /<script>/);
 });
 
+test('inline 支持五种颜色和嵌套', () => {
+  assert.equal(inline('{gray:例子}'), '<span class="c-gray">例子</span>');
+  assert.equal(inline('{red:核心}'), '<span class="c-red">核心</span>');
+  assert.equal(inline('{orange:关键}'), '<span class="c-orange">关键</span>');
+  assert.equal(inline('{green:甲}{blue:乙}'), '<span class="c-green">甲</span><span class="c-blue">乙</span>');
+  assert.equal(inline('**{orange:相互依赖}**'), '<strong><span class="c-orange">相互依赖</span></strong>');
+  assert.equal(inline('{gray:**加粗**}'), '<span class="c-gray"><strong>加粗</strong></span>');
+  assert.equal(inline('1 < 2 & 3'), '1 &lt; 2 &amp; 3');
+});
+
 test('renderMarkdown 处理列表、引用、代码块和表格', () => {
   const list = renderMarkdown('- 一\n- 二\n  - 二之一\n').html;
   assert.match(list, /<ul><li>一<\/li><li>二<ul><li>二之一<\/li><\/ul><\/li><\/ul>/);
@@ -46,15 +56,20 @@ test('renderMarkdown 处理列表、引用、代码块和表格', () => {
   assert.match(table, /<td>乙<\/td>/);
 });
 
+test('renderMarkdown 把独占一行的图片渲染成 figure，路径里的括号不影响', () => {
+  const { html } = renderMarkdown('![](img/daily/20261209/02-1280X1280_(1).PNG)');
+  assert.match(html, /<figure><img src="img\/daily\/20261209\/02-1280X1280_\(1\)\.PNG" alt="" loading="lazy"><\/figure>/);
+});
+
 test('renderMarkdown 重复标题得到不同 id', () => {
   const { headings } = renderMarkdown('## 关键点\n\n一。\n\n## 关键点\n\n二。');
   assert.deepEqual(headings.map((h) => h.id), ['关键点', '关键点-2']);
 });
 
-test('wrapInsight 把 MetaInfer 一节包成提示框', () => {
-  const { html } = renderMarkdown('## 论文的方法\n\n方法。\n\n## 对 MetaInfer 的启发\n\n启发。');
+test('wrapInsight 把「启发」一节包成提示框', () => {
+  const { html } = renderMarkdown('## 论文的方法\n\n方法。\n\n## 启发\n\n- 判断一');
   const wrapped = wrapInsight(html);
-  assert.match(wrapped, /<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发<\/h2>\s*<p>启发。<\/p><\/section>/);
+  assert.match(wrapped, /<section class="insight"><h2 id="启发">启发<\/h2>\s*<ul><li>判断一<\/li><\/ul><\/section>/);
   assert.match(wrapInsight('<h2 id="a">背景</h2><p>x</p>'), /^<h2 id="a">背景<\/h2><p>x<\/p>$/);
 });
 
@@ -69,6 +84,6 @@ test('escapeHtml 转义五个特殊字符', () => {
 
 test('build 生成首页、两个板块索引和每页 HTML', () => {
   const result = build();
-  assert.ok(result.papers > 0, '论文板块应有页面');
-  assert.ok(result.daily > 0, '每日板块应有页面');
+  assert.equal(result.papers, 16, '论文板块应有 16 篇');
+  assert.equal(result.daily, 19, '每日板块应有 19 篇');
 });

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#175d4e">
+<meta name="theme-color" content="#1f8a5b">
 <meta name="description" content="Agentless 不让大模型自己规划和使用工具，而是把仓库级修复固定成定位、修复、验证三个阶段共十个步骤，在 SWE-bench Lite 上以 0.70 美元的平均成本解出 32.00% 的问题，高于所有开源 Agent 方案。">
-<title>Agentless：不用 Agent，把修复流程固定下来 · MetaInfer Wiki</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<title>20261207 Agentless · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231f1b2e'/%3E%3Crect x='3' y='1' width='2' height='2' fill='%23ffd23f'/%3E%3Crect x='1' y='5' width='2' height='2' fill='%231f8a5b'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23d6453d'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -14,14 +14,14 @@
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
 <aside class="sidebar">
   <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#ffd23f"/><rect x="0" y="6" width="2" height="2" fill="#1f8a5b"/><rect x="6" y="6" width="2" height="2" fill="#d6453d"/><rect x="3" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="4" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="2" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="5" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="1" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="6" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="0" y="5" width="1" height="1" fill="#fbf3dc"/><rect x="7" y="5" width="1" height="1" fill="#fbf3dc"/></svg></span>
     <span><strong>MetaInfer</strong><small>WIKI</small></span>
   </a>
   <div class="edition">PAPER READING · DAILY LOG</div>
   <nav class="nav" aria-label="主导航">
-    <a class="nav-link" href="../index.html">首页</a>
-    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
-    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+    <a class="nav-link" href="../index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="1" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>首页</span></a>
+    <a class="nav-link" href="../papers/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="6" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="6" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="6" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/></svg><span>论文分享</span><span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>每日学习</span><span class="nav-count">19</span></a>
   </nav>
   <div class="sidebar-note">
     <span class="eyebrow">ABOUT</span>
@@ -32,8 +32,8 @@
 <label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
 <div class="workspace">
   <header class="topbar">
-    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
-    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>Agentless：不用 Agent，把修复流程固定下来</strong></div>
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">≡</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>20261207 Agentless</strong></div>
   </header>
   <main id="main" tabindex="-1">
     <div class="reader-layout">
@@ -41,33 +41,34 @@
         <a class="back-link" href="index.html">← 每日学习</a>
         <header class="page-header">
           <span class="eyebrow">DAILY LOG · 2026-12-07</span>
-          <h1>Agentless：不用 Agent，把修复流程固定下来</h1>
-          <p class="en-title">Agentless: Demystifying LLM-based Software Engineering Agents</p>
-          <div class="page-meta"><span class="meta-item">FSE 2025</span><span class="meta-item">2026-12-07</span><a class="meta-link" href="https://arxiv.org/abs/2407.01489" target="_blank" rel="noopener noreferrer">arXiv 2407.01489 ↗</a><span class="chip">软件工程 Agent</span><span class="chip">程序修复</span><span class="chip">论文</span></div>
+          <h1>20261207 Agentless</h1>
+          <p class="en-title">Demystifying LLM-Based Software Engineering Agents</p>
+          <div class="page-meta"><span class="meta-item">FSE'25</span><span class="meta-item">2026-12-07</span><a class="meta-link" href="https://arxiv.org/abs/2407.01489" target="_blank" rel="noopener noreferrer">arXiv 2407.01489 ↗</a><span class="chip">软件工程 Agent</span><span class="chip">程序修复</span><span class="chip">论文</span></div>
         </header>
-        <p class="summary">Agentless 不让大模型自己规划和使用工具，而是把仓库级修复固定成定位、修复、验证三个阶段共十个步骤，在 SWE-bench Lite 上以 0.70 美元的平均成本解出 32.00% 的问题，高于所有开源 Agent 方案。</p>
-        <h2 id="背景">背景</h2>
-<p>仓库级的自动修复任务是：给一个完整的代码仓库和一段自然语言描述的 issue，要求自动产出一个补丁，既解决问题，又不破坏原有功能。它要在大仓库里定位问题、理解逻辑、生成补丁、验证补丁。更早是模板式修复和强化学习，大模型出现后主流做法变成了 Agent。</p>
-<h2 id="问题">问题</h2>
-<p>这类做法归根结底是让能力还不够强的智能体去模仿人类专家，自主走完一个复杂的多步骤过程。矛盾在于大模型还没强到能可靠地走完它：局部做得很好，放在层层嵌套的规划里就不可靠。解一个 issue 可能要三四十轮，每轮用哪个工具、先做哪一步都由模型自己定。</p>
-<h2 id="现有方法怎么解决">现有方法怎么解决</h2>
-<p>现有做法是给大模型配一整套工具，让它自己规划什么时候用哪个：打开和读写文件、搜索代码行、运行测试、执行 shell 命令。SWE-agent 设计了专门的 agent-computer interface，AutoCodeRover 提供按类搜方法的搜索 API，Devin 和 OpenDevin 让模型用文件编辑器、终端和搜索引擎迭代完成。</p>
-<h2 id="现有方法的不足">现有方法的不足</h2>
-<p>这些做法卡在三处。工具的设计和使用本身就是额外负担，格式定得不对既降性能又浪费查询。决策权大量交给模型之后，动作空间和反馈都很大，Agent 容易困惑、探索次优，三四十轮下来人也看不懂哪一步走错。自我反思能力也有限，Agent 倾向于把所有反馈都吞下去，不知道该丢掉哪些无关或误导的信息，一步错了后面全跟着错。</p>
-<h2 id="论文的方法">论文的方法</h2>
-<p>Agentless 的出发点是：这个任务虽然复杂，宏观流程其实是固定的，人类专家都是先定位、再修复、再验证。三个阶段还太粗，它把流程固定成十个具体步骤，每一步内部才让大模型做判断。定位是分层的：先把仓库整理成 tree 那样的目录结构，让模型结合 issue 挑出最可疑的文件，再用 embedding 检索补一批；然后给每个文件一份只留类和函数声明头的骨架，让模型定位到具体的类和函数；最后定位到编辑位置。修复阶段在这些位置生成多个 search/replace 格式的候选补丁。验证阶段先生成复现测试，在原始代码上跑一遍，筛掉触发不了问题的；再把补丁打进去重跑，输出问题已解决才算通过，最后用回归测试和多数投票选补丁。</p>
-<h2 id="实验与结果">实验与结果</h2>
-<p>实验在 SWE-bench Lite 上做，底座是 GPT-4o，对照是 SWE-agent、AutoCodeRover 这类让模型自己规划和使用工具的 Agent。Agentless 解出 32.00% 的问题，在所有开源方案里最高，平均每个问题花 0.70 美元，低于多数 Agent 方案；闭源方案里最高的是 CodeStory Aide。在 SWE-bench Verified 上它同样有效，消融也显示验证阶段的几层筛选是逐级起作用的，缺一层就少解出一批问题，说明把流程固定下来并没有让修复能力打折。</p>
-<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
-<p>最值得 MetaInfer 借鉴的是把宏观流程固定下来、只在每一步内部让 LLM 做判断，这和 MetaInfer 把状态、并发、版本交给确定性代码是同一个方向。可以落到节点的完成判定上：worker 先交一个能复现「当前假设不成立」的最小实验，由 Host 用纯代码判定，而不是让专家自己说做成了。我自己的判断是：不管大模型以后多强，总存在一部分知识是大模型没有而人有的，所以把流程固定下来不会因为模型变强而失效。风险也在论文里：issue 没有位置线索时 Agentless 不如能自己搜索的 Agent，节点指令没写清线索时固定流程同样会卡住。</p></section>
+        <h2 id="场景是什么">场景是什么</h2>
+<p>仓库级的自动程序修复：输入一个完整的代码仓库和一段自然语言描述的 issue，输出一个正确的代码补丁。</p>
+<ul><li>补丁要解决 issue 里描述的问题</li><li>补丁不能破坏原有功能</li><li>难点在于定位问题、理解代码逻辑、生成补丁、验证补丁</li><li><strong>做法几经演进</strong>：<span class="c-gray">模板式修复，强化学习，大模型，agent</span></li></ul>
+<h2 id="现有方法的局限">现有方法的局限</h2>
+<p><strong>现有方法都在让一个<span class="c-orange">能力没那么强的智能体</span>，去<span class="c-orange">模仿人类专家</span>，自主完成复杂的多步骤修复过程。</strong></p>
+<ul><li>给大模型配一双手脚，也就是各种工具：搜索代码、读取文档、修改代码、运行测试</li><li>由大模型自己规划什么时候用哪个工具</li><li><strong>局限一</strong>：<span class="c-gray">工具本身就是额外的理解和求解负担，模型要先理解工具怎么用、怎么编排使用步骤</span></li><li><strong>局限二</strong>：<span class="c-gray">自主决策缺乏控制，在长而复杂的多步骤求解空间里，模型不能保证可靠地完成规划</span></li><li>模型在局部可能做得很好，<span class="c-red">放在层层规划里就不可靠</span></li></ul>
+<figure><img src="../img/daily/20261207/01-p1-i1.png" alt="" loading="lazy"></figure>
+<h2 id="agentless">Agentless</h2>
+<p><strong>内核思想</strong>：<span class="c-red">宏观求解流程是固定的</span>。人类专家知道要经过定位、修复、验证三个阶段，就不让大模型每次重新探索。</p>
+<ul><li>只分成三个步骤粒度太粗，Agentless 把三个阶段细分成十个具体步骤</li><li><span class="c-red">每一步下面才让大模型自己探索</span></li></ul>
+<p>输入是 issue 和 project codebase。</p>
+<ul><li><strong><span class="c-green">定位</span></strong><ul><li>提取仓库结构，类似 tree 命令，列出文档和文件夹之间的关系</li><li>结合 issue 的描述，定位要改的代码大概在哪些地方</li><li>用 embedding 做语义相关性检索，看 issue 和代码的语义相似程度</li><li>两方面合起来确定一个候选文档集</li></ul></li><li><strong><span class="c-green">分析每一个文档</span></strong><ul><li>长文档只看骨架：函数名字、接口、被包含的类，不看函数的具体实现</li><li>先分析问题在哪个函数或哪个类里，再定位到是哪一行、哪些区域</li></ul></li><li><strong><span class="c-blue">修复</span></strong>：<span class="c-gray">生成大量候选补丁，留到后面验证</span></li><li><strong><span class="c-blue">验证</span></strong><ul><li>根据 issue 和仓库代码生成复现的测试用例</li><li>先在原始代码上跑一遍，确认能触发 issue 里描述的问题</li><li>把候选补丁打进去重新编译，看打过补丁的源码还会不会被复现测试触发</li><li>过滤出若干个补丁，用投票来选：回归测试和复现测试是否真的修好、改动范围会不会太大、大模型是不是更多采用、改动是不是最小</li></ul></li></ul>
+<figure><img src="../img/daily/20261207/02-p2-i2.png" alt="" loading="lazy"></figure>
+<h2 id="实验评估">实验评估</h2>
+<ul><li>SWE-bench Lite，300 个问题，底座模型 GPT-4o</li><li><strong>Agentless 解出 96 个，32.00%，<span class="c-orange">在所有开源方案里最高</span></strong></li><li>平均每个问题花 0.70 美元，低于多数 agent 方案，用 GPT-4 的 CodeR 是 3.34 美元</li><li>闭源方案里最高的是 CodeStory Aide，43.00%，但没有放出源码</li><li>筛掉问题描述里直接含有正确补丁、描述有误导或者信息不足的问题，得到 249 个问题的 SWE-bench Lite-S</li><li>在 Lite-S 上解出 84 个，33.73%，排名和原来一样</li></ul>
+<figure><img src="../img/daily/20261207/03-p3-i3.png" alt="" loading="lazy"></figure>
+<section class="insight"><h2 id="启发">启发</h2>
+<ul><li><strong>不管大模型以后发展到多强，总存在一部分知识是大模型没有而人有的：训练是往里背数据，不一定包含这类知识，自进化也不一定能进化出来</strong></li><li>需要这类知识的任务，把流程固定下来比让通用 agent 自己规划、自己探索更靠谱</li><li>放到 MetaInfer 上：「一个节点到底做成了没有」这类判定，与其让专家自己说完成了，不如先固定一套验证顺序，由确定性的那一侧去判定</li><li>风险在论文里也有：输入里没有足够线索的时候，固定流程反而不如能自己搜索的灵活做法，节点指令没写清楚时同样会卡住</li></ul></section>
         <nav class="lesson-bottom">
-      <a class="pager" href="2026-12-04.html"><small>上一篇</small><span>MFlashKV：让模型提前说出要读哪些 KV</span></a>
-      <a class="pager next" href="2026-12-08.html"><small>下一篇</small><span>Uni3Sim：把大模型推理拆成 Compute、Interconnect、Memory 三层来仿真</span></a>
+      <a class="pager" href="2026-12-04.html"><small>← 上一篇</small><span>20261204 MFlashKV</span></a>
+      <a class="pager next" href="2026-12-08.html"><small>下一篇 →</small><span>20261208 Uni3Sim</span></a>
     </nav>
       </article>
-      <aside class="reader-sidebar">
-        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法怎么解决">现有方法怎么解决</a><a href="#现有方法的不足">现有方法的不足</a><a href="#论文的方法">论文的方法</a><a href="#实验与结果">实验与结果</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
-      </aside>
+      <aside class="reader-sidebar"><div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#场景是什么">场景是什么</a><a href="#现有方法的局限">现有方法的局限</a><a href="#agentless">Agentless</a><a href="#实验评估">实验评估</a><a href="#启发">启发</a></nav></div></aside>
     </div>
   </main>
   <footer class="site-footer">

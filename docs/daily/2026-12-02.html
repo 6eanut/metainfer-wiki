@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#175d4e">
+<meta name="theme-color" content="#1f8a5b">
 <meta name="description" content="ReAct 让大模型交错生成推理过程和外部动作，推理负责规划和跟踪进度，动作负责取回参数里没有的知识，在问答、事实核查和交互决策任务上都优于只推理或只行动。">
-<title>ReAct：让大模型一边推理一边行动 · MetaInfer Wiki</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<title>20261202 ReAct · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231f1b2e'/%3E%3Crect x='3' y='1' width='2' height='2' fill='%23ffd23f'/%3E%3Crect x='1' y='5' width='2' height='2' fill='%231f8a5b'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23d6453d'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -14,14 +14,14 @@
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
 <aside class="sidebar">
   <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#ffd23f"/><rect x="0" y="6" width="2" height="2" fill="#1f8a5b"/><rect x="6" y="6" width="2" height="2" fill="#d6453d"/><rect x="3" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="4" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="2" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="5" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="1" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="6" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="0" y="5" width="1" height="1" fill="#fbf3dc"/><rect x="7" y="5" width="1" height="1" fill="#fbf3dc"/></svg></span>
     <span><strong>MetaInfer</strong><small>WIKI</small></span>
   </a>
   <div class="edition">PAPER READING · DAILY LOG</div>
   <nav class="nav" aria-label="主导航">
-    <a class="nav-link" href="../index.html">首页</a>
-    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
-    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+    <a class="nav-link" href="../index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="1" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>首页</span></a>
+    <a class="nav-link" href="../papers/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="6" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="6" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="6" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/></svg><span>论文分享</span><span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>每日学习</span><span class="nav-count">19</span></a>
   </nav>
   <div class="sidebar-note">
     <span class="eyebrow">ABOUT</span>
@@ -32,8 +32,8 @@
 <label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
 <div class="workspace">
   <header class="topbar">
-    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
-    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>ReAct：让大模型一边推理一边行动</strong></div>
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">≡</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>20261202 ReAct</strong></div>
   </header>
   <main id="main" tabindex="-1">
     <div class="reader-layout">
@@ -41,33 +41,123 @@
         <a class="back-link" href="index.html">← 每日学习</a>
         <header class="page-header">
           <span class="eyebrow">DAILY LOG · 2026-12-02</span>
-          <h1>ReAct：让大模型一边推理一边行动</h1>
+          <h1>20261202 ReAct</h1>
           <p class="en-title">ReAct: Synergizing Reasoning and Acting in Language Models</p>
-          <div class="page-meta"><span class="meta-item">ICLR 2023</span><span class="meta-item">2026-12-02</span><a class="meta-link" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener noreferrer">arXiv 2210.03629 ↗</a><span class="chip">Agent</span><span class="chip">提示学习</span><span class="chip">论文</span></div>
+          <div class="page-meta"><span class="meta-item">ICLR'23</span><span class="meta-item">2026-12-02</span><a class="meta-link" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener noreferrer">arXiv 2210.03629 ↗</a><span class="chip">Agent</span><span class="chip">提示学习</span><span class="chip">论文</span></div>
         </header>
-        <p class="summary">ReAct 让大模型交错生成推理过程和外部动作，推理负责规划和跟踪进度，动作负责取回参数里没有的知识，在问答、事实核查和交互决策任务上都优于只推理或只行动。</p>
         <h2 id="背景">背景</h2>
-<p>大模型训练好之后参数就固定了，能答出什么取决于参数里学到了什么，最早的用法是 zero-shot prompting：只给问题，让模型直接给答案。为了让一个通用模型不经训练就适应新任务，后来有了 few-shot prompting，也就是上下文学习：在问题之前先给几组「问题、答案」的示例。这么做是因为任务种类太多，不可能为每一类任务训练一个模型。</p>
-<h2 id="问题">问题</h2>
-<p>只给「问题、答案」的示例，模型学到的是答案是什么，而不是答案怎么来的。任务需要计算或推理时，这个缺口就暴露出来：比如「小明有 5 个苹果，又买了 3 个，现在有几个」，答案是 8，示例里并没有写出 5 加 3 这一步。任务再难一些，推理要用到的客观事实如果不在参数里，模型就会把错误的知识当成事实，并沿着思维链传下去。</p>
-<h2 id="现有方法怎么解决">现有方法怎么解决</h2>
-<p>现有做法分两条。一条是改进示例本身，Chain of Thought 在问题和答案之间插入推理步骤，让模型学到推导过程。另一条是给模型接上外部工具，让它去取参数里没有的知识，比如查维基百科。</p>
-<h2 id="现有方法的不足">现有方法的不足</h2>
-<p>两条路各自缺一半。只推理不行动，CoT 推理时只用自己的内部表示，不和外部世界核对，很容易幻觉：问哈利波特的作者出生在哪个国家、这个国家的首都是哪，模型知道作者是 J.K. Rowling，却可能误以为她出生在美国，再推出首都是华盛顿。只行动不推理，模型又没法可靠地跟踪进度，也难以规划下一步：比如从台面上找一把刀、洗干净、再放到柜台上，模型不知道刀在哪，找到之后可能就忘了下一步。原文里只行动的 Agent 在 ALFWorld 找到刀之后，没走到水池就反复执行清洗动作，再也恢复不了。</p>
-<h2 id="论文的方法">论文的方法</h2>
-<p>ReAct 的做法是把 thought 和 action 交错起来：模型先显式规划，再调用工具，看工具返回的观察结果，再据此做下一步规划。它把动作空间扩大成「动作加语言」，语言空间里的 thought 不改变外部环境，只更新上下文，作用是拆解目标、从观察里提取信息、跟踪进度、处理例外、换一种搜索方式。在知识密集的任务里 thought 和 action 交替出现；在动作很多的决策任务里，thought 稀疏地出现在最相关的位置，何时想由模型自己决定。</p>
-<h2 id="实验与结果">实验与结果</h2>
-<p>实验覆盖多跳问答 HotpotQA、事实核查 FEVER、文字游戏 ALFWorld 和网购 WebShop 四类任务，对照是只推理的 CoT 和只行动的 Agent。ReAct 在多数任务上优于只行动的 Agent，在 ALFWorld 和 WebShop 这类要连续决策的任务上优势最明显，也明显好于用专家轨迹训练的 BUTLER；在 HotpotQA 上略低于 CoT、在 FEVER 上高于 CoT，和 CoT-SC 组合起来效果最好。人工标注的轨迹显示，CoT 的失败里有 56% 是幻觉，ReAct 是 0%，这是它和只推理最直接的差别。</p>
-<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
-<p>这篇论文最值得 MetaInfer 借鉴的是：让 worker 在动手之前把「为什么做这一步」写出来，并让下一步的判断建立在观察结果上。具体可以落在节点报告的结构上：每个节点除了实验指令，还带一段 thought，说明它依据哪个父节点的哪个结果、对应假设台账里的哪一条；这段 thought 要带证据指针，否则和 CoT 的幻觉没有区别。ReAct 自己的失败模式也提示：反复生成同样的 thought 和 action 是它特有的推理错误，这类重复正好是 Host 的确定性代码能查的，提案里出现重复的 thought 可以直接拦下或触发熔断。前提是 thought 要短，专家上下文只有 12 KB。</p></section>
+<p><strong>Few-Shot Prompting 的动机</strong>：<span class="c-gray">训练一个通用大模型，给它几个例子，不更新参数就适应不同的任务。</span></p>
+<ul><li>任务种类多，每做一类任务就重新训练一个模型，成本太高</li><li><strong>所以要让通用模型以<span class="c-orange">更低的成本</span>适应新任务</strong></li></ul>
+<p><strong>先看 zero-shot prompting</strong>：<span class="c-gray">只给模型一个 question，让它给一个 answer。</span></p>
+<ul><li><span class="c-gray">答案完全取决于模型的参数，参数里有这方面的知识才答得出来</span></li><li><span class="c-gray">zero-shot prompting 依赖的是参数学习</span></li><li><span class="c-gray">模型训练好之后参数就固定了，拥有哪些知识也固定了</span></li></ul>
+<pre><code>请判断下面这句话的情感是正面还是负面。
+
+句子：这家餐厅的服务太差了。
+
+回答：</code></pre>
+<p><strong>few-shot prompting，也叫上下文学习，是相对参数学习来说的</strong>：<span class="c-gray">question 前面放几个示例，让模型学一下什么样的句子是正面、什么样的是负面，学完再回答。</span></p>
+<pre><code>请判断句子的情感是正面还是负面。
+
+句子：这部电影太精彩了！
+情感：正面
+
+句子：这款手机实在太难用了。
+情感：负面
+
+句子：今天的天气真不错。
+情感：正面
+
+句子：这家餐厅的服务太差了。
+情感：</code></pre>
+<h2 id="现有方法的局限">现有方法的局限</h2>
+<p>标准做法是给一个问题、给一个答案，一问一答。</p>
+<ul><li>简单任务这样就够了</li><li><strong>需要计算和推理的任务有问题</strong>：<span class="c-red">示例只告诉了模型正确答案是什么，没有告诉它这个答案是怎么推导出来的</span><ul><li><span class="c-gray">比如 8 是 5 加 3 得到的，示例里没有这一步</span></li></ul></li></ul>
+<pre><code>问题1：小明有5个苹果，又买了3个，现在有几个？
+答案：8
+
+问题2：小红有10元，花了4元，还剩多少？
+答案：6
+
+问题3：小明有12个苹果，送给朋友5个，
+又买了8个，现在有几个？
+答案：</code></pre>
+<p><strong>Chain of Thought</strong>：<span class="c-gray">问题和答案之间加一步推理，加一条思维链。</span></p>
+<pre><code>问题1：小明有5个苹果，又买了3个，现在有几个？
+推理：原来有5个，又买了3个，5+3=8。
+答案：8
+
+问题2：小红有10元，花了4元，还剩多少？
+推理：原来有10元，花了4元，10-4=6。
+答案：6
+
+问题3：小明有12个苹果，送给朋友5个，
+又买了8个，现在有几个？
+推理：</code></pre>
+<ul><li><span class="c-gray">模型学到问题和答案之间的推导过程，答新问题的时候照着这个推导过程去算</span></li></ul>
+<p><strong>CoT 的问题</strong>：<span class="c-gray">任务再难一些，除了模式上的学习还涉及客观事实，</span><span class="c-red">模型训练时没掌握就会出现幻觉</span><span class="c-gray">，把错误的知识当成事实，错误沿着思维链往后传。</span></p>
+<pre><code>Question:
+《哈利·波特》的作者出生在哪个国家？
+这个国家的首都是哪里？
+
+Thought:
+1. 《哈利·波特》的作者是 J.K. 罗琳。
+2. J.K. 罗琳出生在美国。
+3. 美国的首都是华盛顿。
+
+Answer:
+华盛顿。</code></pre>
+<ul><li><span class="c-gray">模型训练时知道作者是 J.K. Rowling，不知道她出生在哪个国家，就可能误认成美国，再推出华盛顿</span></li></ul>
+<p><strong>应对方式</strong>：<span class="c-gray">给模型加外部工具，去获取参数里没学到的知识，比如查维基百科。</span></p>
+<pre><code>Question:
+《哈利·波特》的作者出生在哪个国家？
+这个国家的首都是哪里？
+
+Action 1: Search[J.K. Rowling]
+
+Observation 1:
+J.K. 罗琳出生于英国英格兰。
+
+Action 2: Search[United Kingdom]
+
+Observation 2:
+英国首都是伦敦。
+
+Action 3: Finish[伦敦]</code></pre>
+<p><strong>只调用外部工具也有问题</strong>：<span class="c-gray">任务特别复杂、步骤一多，即使有工具缓解幻觉，</span><span class="c-red">也无法可靠地跟踪任务进度、规划子目标</span>。</p>
+<ul><li><span class="c-gray">任务：找一把刀、洗干净、再放到柜台上</span></li><li><span class="c-gray">模型一开始不知道刀在哪，要先找；找到之后要洗，洗完还要放到对应的位置</span></li><li><span class="c-gray">过程一长，它可能找到刀之后就忘了下一步</span></li></ul>
+<pre><code>Task:
+Find a knife, clean it, and put it on a countertop.
+
+Action 1: go to countertop 2
+Observation 1: You see a knife 1.
+
+Action 2: take knife 1 from countertop 2
+Observation 2: You pick up the knife 1.
+
+Action 3: go to countertop 1
+Observation 3: You arrive at countertop 1.
+
+Action 4: clean knife 1 with sinkbasin 1
+Observation 4: Nothing happens.</code></pre>
+<ul><li><span class="c-gray">这里还没走到水槽就尝试清洗刀，后面一直在重复错误的动作，任务失败</span></li></ul>
+<h2 id="react">ReAct</h2>
+<p><strong>把<span class="c-orange">规划和动作</span>结合起来。</strong></p>
+<ul><li>先显式地规划</li><li>规划出来之后去做动作、调工具</li><li>观察工具的执行情况</li><li>根据执行情况做下一步的规划</li></ul>
+<p>重点是把 thought 和 action，把 <span class="c-red">reasoning 和 acting</span>，结合在一起。</p>
+<ul><li><span class="c-green">chain of thought</span> 不会调工具</li><li><span class="c-blue">act only</span> 会调工具，但没有显式的 thought，没有规划的过程</li><li><strong>内核的贡献点</strong>：<span class="c-red">集 reasoning 和 acting 于一身</span></li></ul>
+<figure><img src="../img/daily/20261202/01-p5-i1.png" alt="" loading="lazy"></figure>
+<h2 id="实验评估">实验评估</h2>
+<p>底座模型是 PaLM-540B。</p>
+<ul><li><strong>FEVER</strong>：ReAct 60.9，CoT 56.3</li><li><strong>HotpotQA</strong>：ReAct 27.4，CoT 29.4</li><li><strong>人工标注 HotpotQA 的轨迹</strong>：CoT 的失败里有 56% 是幻觉，ReAct 是 0%</li><li><strong>文字游戏 ALFWorld</strong>：ReAct 最好的一次平均成功率 71%，Act 45%，用专家轨迹训练的 BUTLER 37%</li></ul>
+<figure><img src="../img/daily/20261202/02-p6-i2.png" alt="" loading="lazy"></figure>
+<section class="insight"><h2 id="启发">启发</h2>
+<ul><li><strong>只推理不行动，模型会被参数里没有的知识卡住；只行动不推理，模型走不远</strong></li><li>ReAct 让推理和行动交替出现，推理负责规划，行动负责把外面的事实拿回来，这个形状到现在还是各类 Agent 的基本形状</li><li>ReAct 有一种特有的错误：反复生成和上一步一样的 thought 和 action，跳不出循环，论文归到推理错误，占失败的 47%</li><li>放到 MetaInfer 上：节点报告里「为什么做这一步」写得再顺，也可能和真实结果对不上</li><li>让每一步的判断都引用上一步实际跑出来的结果，反复生成同一个想法、原地打转这类失败，就能被确定性的那一侧拦下</li><li>前提是这段推理要短，而且能指回证据，不然它自己就成了新的幻觉来源</li></ul></section>
         <nav class="lesson-bottom">
-      <a class="pager" href="2026-12-01.html"><small>上一篇</small><span>NightWatch：让 GUI Agent 在推理的同时持续盯着屏幕</span></a>
-      <a class="pager next" href="2026-12-03.html"><small>下一篇</small><span>YoloFS：把文件系统的信息和控制权从 Agent 手里拿回来</span></a>
+      <a class="pager" href="2026-12-01.html"><small>← 上一篇</small><span>20261201 NightWatch</span></a>
+      <a class="pager next" href="2026-12-03.html"><small>下一篇 →</small><span>20261203 YoloFS</span></a>
     </nav>
       </article>
-      <aside class="reader-sidebar">
-        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法怎么解决">现有方法怎么解决</a><a href="#现有方法的不足">现有方法的不足</a><a href="#论文的方法">论文的方法</a><a href="#实验与结果">实验与结果</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
-      </aside>
+      <aside class="reader-sidebar"><div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#现有方法的局限">现有方法的局限</a><a href="#react">ReAct</a><a href="#实验评估">实验评估</a><a href="#启发">启发</a></nav></div></aside>
     </div>
   </main>
   <footer class="site-footer">

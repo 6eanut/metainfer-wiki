@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#175d4e">
+<meta name="theme-color" content="#1f8a5b">
 <meta name="description" content="A-MEM 借用卡片盒方法，让每条新记忆由 LLM 生成上下文描述、关键词和标签，自动和相近的旧记忆建链并反过来更新旧记忆；在长对话问答上多跳推理明显更好，token 用量比基线少 85% 到 93%。">
 <title>A-MEM：让 Agent 的记忆长成一张会进化的知识网络 · MetaInfer Wiki</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231f1b2e'/%3E%3Crect x='3' y='1' width='2' height='2' fill='%23ffd23f'/%3E%3Crect x='1' y='5' width='2' height='2' fill='%231f8a5b'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23d6453d'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -14,14 +14,14 @@
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
 <aside class="sidebar">
   <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#ffd23f"/><rect x="0" y="6" width="2" height="2" fill="#1f8a5b"/><rect x="6" y="6" width="2" height="2" fill="#d6453d"/><rect x="3" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="4" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="2" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="5" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="1" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="6" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="0" y="5" width="1" height="1" fill="#fbf3dc"/><rect x="7" y="5" width="1" height="1" fill="#fbf3dc"/></svg></span>
     <span><strong>MetaInfer</strong><small>WIKI</small></span>
   </a>
   <div class="edition">PAPER READING · DAILY LOG</div>
   <nav class="nav" aria-label="主导航">
-    <a class="nav-link" href="../index.html">首页</a>
-    <a class="nav-link active" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
-    <a class="nav-link" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+    <a class="nav-link" href="../index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="1" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>首页</span></a>
+    <a class="nav-link active" href="../papers/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="6" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="6" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="6" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/></svg><span>论文分享</span><span class="nav-count">16</span></a>
+    <a class="nav-link" href="../daily/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>每日学习</span><span class="nav-count">19</span></a>
   </nav>
   <div class="sidebar-note">
     <span class="eyebrow">ABOUT</span>
@@ -32,7 +32,7 @@
 <label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
 <div class="workspace">
   <header class="topbar">
-    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">≡</label>
     <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">论文分享</a><span>/</span><strong>A-MEM：让 Agent 的记忆长成一张会进化的知识网络</strong></div>
   </header>
   <main id="main" tabindex="-1">
@@ -40,34 +40,30 @@
       <article class="reader-body">
         <a class="back-link" href="index.html">← 论文分享</a>
         <header class="page-header">
-          <span class="eyebrow">PAPER READING · 02 / 16</span>
+          <span class="eyebrow">PAPER READING · NO.02</span>
           <h1>A-MEM：让 Agent 的记忆长成一张会进化的知识网络</h1>
           <p class="en-title">A-MEM: Agentic Memory for LLM Agents</p>
           <div class="page-meta"><span class="meta-item">NeurIPS 2025</span><span class="meta-item">2026-10-26</span><a class="meta-link" href="https://arxiv.org/abs/2502.12110" target="_blank" rel="noopener noreferrer">arXiv 2502.12110 ↗</a><span class="chip">记忆系统</span><span class="chip">Agent</span><span class="chip">论文</span></div>
         </header>
-        <p class="summary">A-MEM 借用卡片盒方法，让每条新记忆由 LLM 生成上下文描述、关键词和标签，自动和相近的旧记忆建链并反过来更新旧记忆；在长对话问答上多跳推理明显更好，token 用量比基线少 85% 到 93%。</p>
-        <h2 id="背景">背景</h2>
-<p>Agent 要有长期交互能力，需要一个记忆系统把历史经验存下来再取出来。传统做法是开发者预先定好记忆的存储结构、在工作流的哪个位置写、在什么时机读，现有系统能提供基本的存取功能。</p>
-<h2 id="问题">问题</h2>
-<p>这些系统的操作被预定义的结构和固定流程绑住了。论文举的场景是 Agent 学到一种新的数学解法：现有系统只能在预设的框架里给它分类和建链，没法随着知识演化建立新的联系，也长不出新的组织方式。固定结构加上固定的 Agent 流程，使这些系统在新环境里泛化差，长期交互的效果也有限。</p>
-<h2 id="现有方法怎么解决">现有方法怎么解决</h2>
-<p>已有工作按记忆的组织方式可以分几类。一类直接保存交互记录，用稠密检索取回；一类在记忆之上做结构化组织，Mem0 顺着 RAG 的思路把图数据库引入存储和检索；ReadAgent 把长文档分页、每页压成要点再按需查阅；MemoryBank 按遗忘曲线调整记忆强度并维护用户画像；MemGPT 用主上下文加外部上下文的双层结构模拟操作系统的内存层级。</p>
-<h2 id="现有方法的不足">现有方法的不足</h2>
-<p>这些做法的读写时机、存储结构和检索方式都是预先固定的，图数据库虽然提供了结构化的组织，但依赖预定义的 schema 和关系。记忆之间是孤立的：一条新记忆进来只会被存进某个格子，不会因为它和已有记忆在语义上相关而建立联系，也不会让相关的旧记忆变得更完整。RAG 一侧的 agentic 方法只在检索阶段有主动性，知识库本身是静态的。</p>
-<h2 id="论文的方法">论文的方法</h2>
-<p>A-MEM 借用卡片盒（Zettelkasten）方法，把记忆做成原子笔记加灵活链接，并让 LLM 来做组织决策。每条新记忆进来时，先由 LLM 生成结构化属性：一句话的上下文描述、关键词和标签，再加上原文、时间戳和一个向量表示。建链时先用向量相似度取回最相近的 k 条历史记忆，再让 LLM 判断它们之间有没有有意义的联系，有就建链。建好链之后是记忆进化：对这 k 条旧记忆，LLM 判断要不要更新它们的上下文描述、关键词和标签，更新后的版本替换原来的记录。也就是说，记忆之间存在关联，旧记忆会随着新记忆不断修正，整库逐渐长成一张知识网络。检索时用查询向量做 top-k 相似度匹配，取回的记忆连同链接一起进入 prompt。</p>
-<h2 id="实验与结果">实验与结果</h2>
-<p>实验在长对话数据集 LoCoMo 和 DialSim 上做，作者用六个基础模型对比 LoCoMo、ReadAgent、MemoryBank 和 MemGPT。在 Qwen2.5 和 Llama 3.2 这些非 GPT 模型上，A-MEM 在各类问题上都超过所有基线；在 GPT-4o-mini 上，多跳和时间推理这类需要跨记忆联想的问题也更好，在 DialSim 上的相对提升比 LoCoMo 更大。成本上它每次记忆操作花的 token 少 85% 到 93%。</p>
-<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
-<p>最值得借鉴的是「记忆不是只读的事实库，而是会被新经验改写的网络」。MetaInfer 的假设台账和 BranchReport 记录的是节点结论，目前是一条条独立的记录，可以借 A-MEM 的两个动作：一条新结果进来时先检索最相近的旧假设，让 LLM 判断值不值得建链，再反过来更新旧假设的描述，让「这个假设被后来的实验修正过」留在记录里。建链还可以补上 DAG 回放的盲区：现在的边只表示显式的「谁启发了谁」，相似度检索加 LLM 判断能把语义相关但没建边的节点也找出来给专家参考。前提是组织质量受底层模型能力影响，论文自己承认不同模型生成的描述和链接会有差别。</p></section>
+        <h2 id="motivation">Motivation</h2>
+<p>这篇文章聚焦于 Agent 的长期记忆系统。它认为 Agent 的长期记忆<span class="c-red">不应该只是一个可以检索的数据库，还应该是一个能够持续演化的知识网络</span>，具体而言就是如下两点：</p>
+<ul><li><strong>记忆之间存在关联</strong>：<span class="c-gray">不同记忆之间应该能够根据语义来建立联系，而不是彼此孤立</span></li><li><strong>旧记忆应该更新</strong>：<span class="c-gray">当新记忆加入时，系统应该能够根据新信息更新相关旧记忆，使其不断完善</span></li></ul>
+<h2 id="现有方法的局限">现有方法的局限</h2>
+<p>传统做法由开发者预先定好记忆的存储结构、在工作流的哪个位置写、在什么时机读。</p>
+<ul><li><strong>操作被预定义的结构和固定流程绑住</strong>：<span class="c-red">没法随着知识演化建立新的联系，也长不出新的组织方式</span><ul><li><span class="c-gray">比如 Agent 学到一种新的数学解法：现有系统只能在预设的框架里给它分类和建链</span></li></ul></li><li><span class="c-green">固定结构</span>：<span class="c-gray">图数据库提供了结构化组织，但依赖预定义的 schema 和关系</span></li><li><span class="c-blue">固定流程</span>：<span class="c-gray">读写时机和检索方式都是预先固定的</span></li><li><strong>记忆之间是孤立的</strong>：<span class="c-gray">一条新记忆进来只会被存进某个格子，不会因为和已有记忆语义相关而建立联系</span></li><li>RAG 一侧的 agentic 方法只在检索阶段有主动性，知识库本身是静态的</li></ul>
+<h2 id="a-mem">A-MEM</h2>
+<p><strong>借用卡片盒（Zettelkasten）方法</strong>：<span class="c-red">把记忆做成原子笔记加灵活链接，让 LLM 来做组织决策</span></p>
+<ul><li>每条新记忆进来，先由 LLM 生成结构化属性<ul><li><span class="c-gray">一句话的上下文描述、关键词和标签</span></li><li><span class="c-gray">再加上原文、时间戳和一个向量表示</span></li></ul></li><li><span class="c-green">建链</span>：<span class="c-gray">先用向量相似度取回最相近的 k 条历史记忆，再让 LLM 判断它们之间有没有有意义的联系</span></li><li><span class="c-blue">记忆进化</span>：<span class="c-gray">对这 k 条旧记忆，LLM 判断要不要更新它们的上下文描述、关键词和标签，更新后的版本替换原来的记录</span></li><li><strong>整库逐渐长成一张知识网络</strong>：<span class="c-red">旧记忆会随着新记忆不断修正</span></li><li>检索时用查询向量做 top-k 相似度匹配，取回的记忆连同链接一起进入 prompt</li></ul>
+<h2 id="evaluation">Evaluation</h2>
+<ul><li>数据集：长对话 LoCoMo（平均 9K tokens，最多 35 个 session）和 DialSim（1,300 个 session）</li><li>基线：LoCoMo、ReadAgent、MemoryBank、MemGPT，六个基础模型</li><li>非 GPT 模型上，A-MEM 在各类问题上都超过所有基线；GPT-4o-mini 上多跳 F1 27.02，LoCoMo 是 25.02，MemGPT 是 26.65</li><li>DialSim 上 F1 3.45，比 LoCoMo 的 2.55 高 35%</li><li>每次记忆操作约 1,200 tokens，比基线的 16,900 tokens 少 85% 到 93%</li></ul>
+<section class="insight"><h2 id="启发">启发</h2>
+<ul><li><strong>记忆不是只读的事实库，而是会被新经验改写的网络</strong></li><li>假设台账里的旧结论可以在新结果进来时被检索、被建链、被反过来修正</li><li>建链能补上 DAG 的盲区：语义相关但没建边的节点也能找出来给专家参考</li><li>前提是组织质量受底层模型能力影响，论文承认不同模型生成的描述和链接会有差别</li></ul></section>
         <nav class="lesson-bottom">
-      <a class="pager" href="01-humanize.html"><small>上一篇</small><span>Humanize：把「什么时候算做完」交给独立的评审</span></a>
-      <a class="pager next" href="03-memevolve.html"><small>下一篇</small><span>MemEvolve：让记忆系统连同它的架构一起进化</span></a>
+      <a class="pager" href="01-humanize.html"><small>← 上一篇</small><span>Humanize：把「什么时候算做完」交给独立的评审</span></a>
+      <a class="pager next" href="03-memevolve.html"><small>下一篇 →</small><span>MemEvolve：让记忆系统连同它的架构一起进化</span></a>
     </nav>
       </article>
-      <aside class="reader-sidebar">
-        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法怎么解决">现有方法怎么解决</a><a href="#现有方法的不足">现有方法的不足</a><a href="#论文的方法">论文的方法</a><a href="#实验与结果">实验与结果</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
-      </aside>
+      <aside class="reader-sidebar"><div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#motivation">Motivation</a><a href="#现有方法的局限">现有方法的局限</a><a href="#a-mem">A-MEM</a><a href="#evaluation">Evaluation</a><a href="#启发">启发</a></nav></div></aside>
     </div>
   </main>
   <footer class="site-footer">

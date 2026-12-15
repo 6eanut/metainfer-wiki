@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#175d4e">
+<meta name="theme-color" content="#1f8a5b">
 <meta name="description" content="稀疏 attention 的读集合只有在本层 attention 之前才确定，远程 SSD 读取来不及藏。MFlashKV 训练 indexer 提前两层给出最终读集合，在 KV 存在 SSD 上的同时拿到接近 HBM 的吞吐。">
-<title>MFlashKV：让模型提前说出要读哪些 KV · MetaInfer Wiki</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<title>20261204 MFlashKV · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231f1b2e'/%3E%3Crect x='3' y='1' width='2' height='2' fill='%23ffd23f'/%3E%3Crect x='1' y='5' width='2' height='2' fill='%231f8a5b'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23d6453d'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -14,14 +14,14 @@
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
 <aside class="sidebar">
   <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#ffd23f"/><rect x="0" y="6" width="2" height="2" fill="#1f8a5b"/><rect x="6" y="6" width="2" height="2" fill="#d6453d"/><rect x="3" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="4" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="2" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="5" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="1" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="6" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="0" y="5" width="1" height="1" fill="#fbf3dc"/><rect x="7" y="5" width="1" height="1" fill="#fbf3dc"/></svg></span>
     <span><strong>MetaInfer</strong><small>WIKI</small></span>
   </a>
   <div class="edition">PAPER READING · DAILY LOG</div>
   <nav class="nav" aria-label="主导航">
-    <a class="nav-link" href="../index.html">首页</a>
-    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
-    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+    <a class="nav-link" href="../index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="1" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>首页</span></a>
+    <a class="nav-link" href="../papers/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="6" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="6" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="6" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/></svg><span>论文分享</span><span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>每日学习</span><span class="nav-count">19</span></a>
   </nav>
   <div class="sidebar-note">
     <span class="eyebrow">ABOUT</span>
@@ -32,8 +32,8 @@
 <label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
 <div class="workspace">
   <header class="topbar">
-    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
-    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>MFlashKV：让模型提前说出要读哪些 KV</strong></div>
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">≡</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>20261204 MFlashKV</strong></div>
   </header>
   <main id="main" tabindex="-1">
     <div class="reader-layout">
@@ -41,33 +41,37 @@
         <a class="back-link" href="index.html">← 每日学习</a>
         <header class="page-header">
           <span class="eyebrow">DAILY LOG · 2026-12-04</span>
-          <h1>MFlashKV：让模型提前说出要读哪些 KV</h1>
+          <h1>20261204 MFlashKV</h1>
           <p class="en-title">MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving</p>
-          <div class="page-meta"><span class="meta-item">arXiv 2026</span><span class="meta-item">2026-12-04</span><a class="meta-link" href="https://arxiv.org/abs/2612.09588" target="_blank" rel="noopener noreferrer">arXiv 2612.09588 ↗</a><span class="chip">稀疏 attention</span><span class="chip">KV Cache</span><span class="chip">论文</span></div>
+          <div class="page-meta"><span class="meta-item">arxiv, 2026/12</span><span class="meta-item">2026-12-04</span><a class="meta-link" href="https://arxiv.org/abs/2612.09588" target="_blank" rel="noopener noreferrer">arXiv 2612.09588 ↗</a><span class="chip">稀疏 attention</span><span class="chip">KV Cache</span><span class="chip">论文</span></div>
         </header>
-        <p class="summary">稀疏 attention 的读集合只有在本层 attention 之前才确定，远程 SSD 读取来不及藏。MFlashKV 训练 indexer 提前两层给出最终读集合，在 KV 存在 SSD 上的同时拿到接近 HBM 的吞吐。</p>
-        <h2 id="背景">背景</h2>
-<p>多轮 Agent 工作流会把 KV 历史越堆越大，稀疏 attention 减少的只是每一步的计算量，不是要留存的 KV。每层用一个轻量的 indexer 从全部历史里选出 Top-k 个 block 做 attention，但哪些 block 相关在不同轮次、不同 step 之间变化很大，完整历史必须留着。单个会话中位数占 5.48 GB，一个两节点的 serving 单元要托管 1,700 到 4,000 个这样的会话，共 9.4 到 21.9 TB，而一个节点最多 4 TB DRAM。</p>
+        <h2 id="场景是什么">场景是什么？</h2>
+<p>多轮 Agent 工作流里 KV Cache 的存放问题。</p>
+<ul><li>Agent 一轮轮地推理、调工具、把工具输出 append 回上下文，一个会话下来几十万 token</li><li><strong>长上下文模型大多用 block sparse attention</strong>：<span class="c-gray">每层由轻量的 indexer 从全部历史里选 Top-k 个 block，只对它们做 attention</span></li></ul>
 <h2 id="问题">问题</h2>
-<p>把 KV 放到分离式的 SSD 池上，读取延迟就藏不住了。一次 4 KiB 读，本地 SSD 中位数 32.3 微秒，走 RoCEv2 到远端是 65.6 微秒；16 个缺失 block 串行发出去要 802.1 微秒，几乎等于一整个 decode 层的时间。模型侧也有毛病：indexer 要给全部历史打分，1M 上下文时它在每层 decode 时间里的占比从 batch 2 的 16% 涨到 batch 128 的 63%。另外每个 token 的 KV 条目只有 256 字节，不到 SSD 4 KiB 的最小读粒度，读一条也要传一整页，93.8% 的字节白传。</p>
-<h2 id="现有方法怎么解决">现有方法怎么解决</h2>
-<p>现有工作大致分三类。一类把完整历史留在 host DRAM，HBM 只放热 KV，如 HiSparse、ECHO。一类把 KV 放到本地 SSD，靠计算和 I/O 重叠掩盖延迟：SolidAttention 复用上一个 step 的选择，Janus 用更早的隐状态预测下一层的读集合，再补读漏掉的 block。另一类是面向稠密 KV 的分层缓存，如 Mooncake、LMCache，读集合在执行前就已知。这些工作都把模型当成黑盒。</p>
-<h2 id="现有方法的不足">现有方法的不足</h2>
-<p>黑盒带来三个卡点。第一，最终读集合只有在本层 attention 之前才定下来，没有留给 I/O 的窗口；Janus 的预测中位数漏掉 12.4% 到 18.0% 的 block，最差的层漏掉将近一半，只能重算一遍再补读，而补读又回到关键路径上。第二，即使预测全对，第二遍 indexer 照样要跑，attention 还得等。第三，索引本身压不下来：index key 量化到 FP4 之后在 1M 上下文仍占单个请求 HBM KV 占用的 95%，而均匀平均池化会把 RULER-32K 多键检索准确率从 81.8% 打到 28.2%。</p>
-<h2 id="论文的方法">论文的方法</h2>
-<p>MFlashKV 把「什么时候选」变成模型的设计选择：训练第 ℓ 层的 indexer 直接读第 ℓ−2 层 MoE 之前的隐状态，选出的 Top-k 就是 attention 真正要用的集合，没有第二遍选择和补读，于是第 ℓ−2 层的 MoE 块加整个第 ℓ−1 层开出一个 1.5 层的窗口。为了让窗口够用，模型侧还有两处改动：可学习的 Softmax Pool 把每四个相邻 index key 合成一个并以 FP4 存储；主分支用共享 KV 的结构配 FP8，一个 16 token 的 block 正好 4 KiB，一次缺失就是一次 SSD 读。存储侧每块 GPU 有一个跨层跨请求共享的 LRU 池；读取由 GPU 通过单边 RDMA 直接写远端 NVMe 队列，提交和完成拆成两个 kernel，中间不占 CPU 和 GPU。</p>
-<h2 id="实验与结果">实验与结果</h2>
-<p>实验在 MiniMax-M4 上做，回放真实的 DeepSWE Agent 会话，KV 历史放在分离式的 SSD 池上，对手是 Janus 这类把模型当黑盒的预测方法和把历史放在 host DRAM 的方案。KV 还放得进 HBM 的并发下，MFlashKV 拿到 all-HBM 吞吐的 99.3%，等待读取的时间只占 decode 时间的很小一部分，而 Janus 的等待占比高得多。并发继续往上推，它的吞吐比把历史放在 host DRAM 的方案高 25.3%，相对 Janus 吞吐更高、median TPOT 更低。模型质量上，post-SFT 之后 AIME 和 MMMU-Pro 与基线基本持平，DeepSWE 还有提升。</p>
-<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
-<p>这篇工作最值得借鉴的是：改变上游的产出时机，给下游留出重叠窗口。MetaInfer 里 L0 branch 提前把子树压成 BranchReport、L1 lead 再物化后继节点，就是给下游留窗口；论文的教训是提前产出的必须就是最终结果，否则补正会回到关键路径上，对应到专家的 claim 必须带可校验的原子谓词和证据指针，否则复核就是 Janus 那第二遍 indexer。提交和完成拆开、中间不占资源，也提示 dispatch 里 GPU 租约的签发和归还可以拆开。前提是这个窗口靠继续训练模型换来，MetaInfer 只能靠协议约束 LLM 提前给出最终结论。</p></section>
+<p><strong>稀疏 attention 省掉的是每一步的计算量，不是要留存的 KV</strong>：<span class="c-gray">哪些 block 相关在不同轮次、不同 decode step 之间变化很大，</span><span class="c-red">完整历史必须留着</span>。</p>
+<ul><li>DeepSWE 的会话中位数占 5.48 GB</li><li>一个两节点的 serving 单元托管 1700 到 4000 个这样的会话，合计 9.4 到 21.9 TB</li><li>一个节点的 DRAM 最多 4 TB，单位成本约 SSD 的 22 倍</li><li><strong>一次 4 KiB 读</strong>：<span class="c-gray">本地 SSD 中位数 32.3 微秒，走 RoCEv2 到远端 SSD 池 65.6 微秒，延迟翻了一倍</span></li><li>sparse attention 的读是散的，attention 要等最后一个 block 回来才能开始<ul><li><span class="c-gray">串行发 16 个 block 要 802.1 微秒，接近一整个 decode 层的时间</span></li><li><span class="c-gray">打包成一批发，64 个 block 是 137.0 微秒</span></li></ul></li><li>每个 token 的 KV 条目只有 256 字节，SSD 最小读粒度 4 KiB，<span class="c-red">93.8% 的字节白传</span></li></ul>
+<h2 id="现有方法的局限">现有方法的局限</h2>
+<p><strong>现有做法是把 SSD 读取藏在计算后面，存储系统得<span class="c-orange">提前知道要读什么</span>。</strong></p>
+<ul><li>block sparse attention 的最终读集合在本层 attention 之前才定下来，没有留给 I/O 的窗口</li><li><strong>Janus 让 indexer 跑两遍</strong>：<span class="c-gray">先用更早的隐状态预测下一层要读的 block 并预取，再用本层隐状态算出准确的 Top-k，补读漏掉的</span></li><li><strong>预测不准</strong>：<span class="c-gray">典型的层里预测会漏掉 12.4% 到 18.0% 的 block，最差的层漏掉将近一半</span><ul><li><span class="c-gray">Janus 在自己模型上报的召回率 96% 以上，换个模型就不成立</span></li><li><span class="c-gray">漏掉的 block 要补读，又回到关键路径上</span></li></ul></li><li>即使预测全对，第二遍 indexer 照样要跑，attention 还得等它</li><li><strong>往前挪两层</strong>：<span class="c-gray">隐状态变了，选出来的 block 也会变，RULER-32K 的多键检索准确率从 81.8% 掉到 70.2%</span></li></ul>
+<p><strong>模型侧的负担</strong>：<span class="c-gray">indexer 要给全部历史打分，1M 上下文时它在每层 decode 时间里的占比从 batch size 2 的 16% 涨到 batch size 128 的 63%，这还不算 SSD I/O。</span></p>
+<figure><img src="../img/daily/20261204/01-mflashkv-fig2.png" alt="" loading="lazy"></figure>
+<h2 id="mflashkv">MFlashKV</h2>
+<p>把<span class="c-red">「什么时候选」</span>变成模型的设计选择。</p>
+<ul><li>训练某一层的 indexer，让它直接读前面第二层 MoE 之前的隐状态</li><li>选出来的 Top-k 就是这一层 attention 真正要用的集合，<span class="c-red">没有第二遍选择和补读</span></li><li><strong>前面第二层的 MoE 块加上中间那一整层，开出 <span class="c-orange">1.5 层的窗口</span>，选择和读取都藏在里面</strong></li></ul>
+<p>配套设计：</p>
+<ul><li><strong>index 压小</strong>：<span class="c-gray">用一个跟模型一起学的 Softmax Pool 把相邻四个 index key 合成一个，以 FP4 存储；扫描的 key 数量变成四分之一，压缩后的 index 放在 HBM 里</span></li><li><strong>KV 布局对齐 SSD</strong>：<span class="c-gray">主分支用共享的 FP8 KV 表示，一个 16 token 的 block 正好是一页 4 KiB，每缺一个 block 只读一页</span></li><li><strong>cache planner</strong>：<span class="c-gray">每块 GPU 上一个跨层、跨请求共享的精确 LRU 池，用 prefill 阶段的选择预热，读 SSD 的 block 只剩一小部分</span></li><li><strong>读取由 GPU 发起</strong>：<span class="c-gray">单边 RDMA 直接写远端 NVMe 的队列，提交和完成拆成两个 kernel，读在途时不占 CPU 和 GPU</span></li></ul>
+<h2 id="实验评估">实验评估</h2>
+<p>MiniMax-M4，3T 参数量级，68 层；KV 历史放在四个节点、32 块 NVMe SSD 的分离式池上；回放 429 个真实的 DeepSWE Agent 会话。</p>
+<ul><li><strong>768 个并发会话，<span class="c-green">KV 还放得进 HBM</span></strong>：吞吐是 all-HBM 的 99.3%，38.5K 对 38.8K tokens/s；等读取的时间只占 decode 时间的 1.7%，跑在 SSD 上的 Janus 是 23.4%</li><li><strong>并发继续往上推，<span class="c-blue">KV 放不进 HBM</span> 了，吞吐还在涨</strong>：1152 个会话时 47.6K，1920 个会话时 53.8K tokens/s</li><li>相对 Janus，输出吞吐 1.5 到 1.8 倍，每个输出 token 的延迟低 48% 到 52%；相对 HiSparse，峰值端到端吞吐高 25.3%</li><li><strong>模型质量</strong>：提前两层选和 4 倍压缩都要继续训练；AIME 和 MMMU-Pro 跟基线持平，DeepSWE 上 43.48% 对基线 40.22%，高 3.26 个点</li></ul>
+<section class="insight"><h2 id="启发">启发</h2>
+<ul><li><strong>提前产出的东西必须是最终结果</strong></li><li>Janus 产出的只是预测，后面还要补读；MFlashKV 产出的是最终读集合，核对这一段直接没有了</li><li>代价：这种提前是继续训练模型换来的</li><li>放到 MetaInfer 上：上游专家把子树压成报告，下游据此决定下一步，中间本来就是一个窗口</li><li>上游给的只是猜测，下游就得再核对一遍；专家的结论要带上凭据，让下游不用重算就能直接用</li></ul></section>
         <nav class="lesson-bottom">
-      <a class="pager" href="2026-12-03.html"><small>上一篇</small><span>YoloFS：把文件系统的信息和控制权从 Agent 手里拿回来</span></a>
-      <a class="pager next" href="2026-12-07.html"><small>下一篇</small><span>Agentless：不用 Agent，把修复流程固定下来</span></a>
+      <a class="pager" href="2026-12-03.html"><small>← 上一篇</small><span>20261203 YoloFS</span></a>
+      <a class="pager next" href="2026-12-07.html"><small>下一篇 →</small><span>20261207 Agentless</span></a>
     </nav>
       </article>
-      <aside class="reader-sidebar">
-        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法怎么解决">现有方法怎么解决</a><a href="#现有方法的不足">现有方法的不足</a><a href="#论文的方法">论文的方法</a><a href="#实验与结果">实验与结果</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
-      </aside>
+      <aside class="reader-sidebar"><div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#场景是什么">场景是什么？</a><a href="#问题">问题</a><a href="#现有方法的局限">现有方法的局限</a><a href="#mflashkv">MFlashKV</a><a href="#实验评估">实验评估</a><a href="#启发">启发</a></nav></div></aside>
     </div>
   </main>
   <footer class="site-footer">

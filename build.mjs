@@ -1,23 +1,24 @@
 #!/usr/bin/env node
 /**
- * metainfer-wiki 静态站点生成器。
+ * metainfer-wiki 静态站点生成器（像素风）。
  *
  * 零依赖：`node build.mjs` 读取 content 目录下的 Markdown，生成 docs 目录下的纯静态 HTML。
  * GitHub Pages 从 main 分支的 docs/ 目录发布，docs/.nojekyll 关闭 Jekyll 处理。
  */
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, copyFileSync } from 'node:fs';
-import { join, dirname, basename } from 'node:path';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, statSync, copyFileSync } from 'node:fs';
+import { join, dirname, basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(ROOT, 'content');
 const OUT = join(ROOT, 'docs');
+const STATIC = join(ROOT, 'static');
 
 export const SITE = {
   title: 'MetaInfer Wiki',
   tagline: '论文分享与每日学习笔记',
   repo: 'https://github.com/6eanut/metainfer-wiki',
-  description: 'MetaInfer 团队的论文分享与每日学习记录：每篇只讲思想，从背景到实验，再到对 MetaInfer 的启发。',
+  description: 'MetaInfer 团队的论文分享与每日学习记录：16 篇分享论文和 19 天学习笔记，每篇只讲思想，最后落到和 MetaInfer 的关系。',
 };
 
 export const SECTIONS = {
@@ -25,7 +26,7 @@ export const SECTIONS = {
     dir: 'papers',
     label: '论文分享',
     en: 'PAPER READING',
-    intro: '论文阅读与分享活动的 16 篇论文。每篇按同一条线索展开：背景、问题、现有方法、现有方法的不足、论文的方法、实验与结果，最后是对 MetaInfer 的启发。',
+    intro: '论文阅读与分享活动的 16 篇论文。每篇按同一条线索展开：背景、问题、现有方法的局限、论文的方法、实验评估，最后是启发。',
   },
   daily: {
     dir: 'daily',
@@ -77,26 +78,32 @@ export function parseFrontMatter(source) {
 
 // ---------------------------------------------------------------- Markdown
 
-function inline(text) {
-  const stash = [];
-  const put = (html) => {
-    stash.push(html);
-    return `\u0000${stash.length - 1}\u0000`;
-  };
-  let s = escapeHtml(text);
-  s = s.replace(/`([^`]+)`/g, (_, code) => put(`<code>${code}</code>`));
-  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => put(`<img src="${src}" alt="${alt}" loading="lazy">`));
-  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => {
-    const external = /^https?:/i.test(href);
-    const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
-    return put(`<a href="${href}"${attrs}>${label}</a>`);
-  });
-  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, n) => stash[Number(n)]);
+const INLINE_SOURCE = '`([^`]+)`|\\[([^\\]]+)\\]\\(([^)\\s]+)\\)|\\*\\*(.+?)\\*\\*|\\{(gray|red|orange|green|blue):(.+?)\\}';
+
+/** 行内标记：行内代码、链接、加粗、五种颜色（可嵌套）。 */
+export function inline(text) {
+  let out = '';
+  let pos = 0;
+  for (const m of text.matchAll(new RegExp(INLINE_SOURCE, 'g'))) {
+    out += escapeHtml(text.slice(pos, m.index));
+    if (m[1] !== undefined) {
+      out += `<code>${escapeHtml(m[1])}</code>`;
+    } else if (m[2] !== undefined) {
+      const external = /^https?:/i.test(m[3]);
+      const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
+      out += `<a href="${escapeHtml(m[3])}"${attrs}>${inline(m[2])}</a>`;
+    } else if (m[4] !== undefined) {
+      out += `<strong>${inline(m[4])}</strong>`;
+    } else {
+      out += `<span class="c-${m[5]}">${inline(m[6])}</span>`;
+    }
+    pos = m.index + m[0].length;
+  }
+  return out + escapeHtml(text.slice(pos));
 }
 
 const LIST_RE = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+const IMAGE_RE = /^!\[([^\]]*)\]\((.+)\)$/;
 const indentOf = (line) => line.match(/^\s*/)[0].replace(/\t/g, '  ').length;
 
 function parseList(lines, start) {
@@ -149,14 +156,21 @@ export function renderMarkdown(source) {
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
-    if (!line.trim()) {
+    const trimmed = line.trim();
+    if (!trimmed) {
       i += 1;
       continue;
     }
-    if (/^```/.test(line)) {
+    const image = trimmed.match(IMAGE_RE);
+    if (image) {
+      out.push(`<figure><img src="${escapeHtml(image[2])}" alt="${escapeHtml(image[1])}" loading="lazy"></figure>`);
+      i += 1;
+      continue;
+    }
+    if (/^```/.test(trimmed)) {
       const body = [];
       i += 1;
-      while (i < lines.length && !/^```/.test(lines[i])) {
+      while (i < lines.length && !/^```/.test(lines[i].trim())) {
         body.push(lines[i]);
         i += 1;
       }
@@ -164,7 +178,7 @@ export function renderMarkdown(source) {
       out.push(`<pre><code>${escapeHtml(body.join('\n'))}</code></pre>`);
       continue;
     }
-    const heading = line.match(/^(#{1,4})\s+(.+?)\s*#*$/);
+    const heading = trimmed.match(/^(#{1,4})\s+(.+?)\s*#*$/);
     if (heading) {
       const level = heading[1].length;
       const text = heading[2];
@@ -177,25 +191,25 @@ export function renderMarkdown(source) {
       i += 1;
       continue;
     }
-    if (/^(-{3,}|\*{3,}|_{3,})$/.test(line.trim())) {
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
       out.push('<hr>');
       i += 1;
       continue;
     }
-    if (/^>\s?/.test(line)) {
+    if (/^>\s?/.test(trimmed)) {
       const body = [];
-      while (i < lines.length && /^>\s?/.test(lines[i])) {
-        body.push(lines[i].replace(/^>\s?/, ''));
+      while (i < lines.length && /^>\s?/.test(lines[i].trim())) {
+        body.push(lines[i].trim().replace(/^>\s?/, ''));
         i += 1;
       }
       out.push(`<blockquote>${renderMarkdown(body.join('\n')).html}</blockquote>`);
       continue;
     }
-    if (/^\|/.test(line) && /^\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i + 1] || '')) {
+    if (/^\|/.test(trimmed) && /^\|?[\s:|-]+\|[\s:|-]*$/.test((lines[i + 1] || '').trim())) {
       const header = splitRow(line);
       i += 2;
       const rows = [];
-      while (i < lines.length && /^\|/.test(lines[i])) {
+      while (i < lines.length && /^\|/.test(lines[i].trim())) {
         rows.push(splitRow(lines[i]));
         i += 1;
       }
@@ -214,7 +228,8 @@ export function renderMarkdown(source) {
     while (
       i < lines.length &&
       lines[i].trim() &&
-      !/^(#{1,4}\s|```|>\s?|(-{3,}|\*{3,}|_{3,})$|\|)/.test(lines[i]) &&
+      !/^(#{1,4}\s|```|>\s?|(-{3,}|\*{3,}|_{3,})$|\|)/.test(lines[i].trim()) &&
+      !IMAGE_RE.test(lines[i].trim()) &&
       !LIST_RE.test(lines[i])
     ) {
       para.push(lines[i].trim());
@@ -225,16 +240,16 @@ export function renderMarkdown(source) {
   return { html: out.join('\n'), headings };
 }
 
-/** 把「对 MetaInfer 的启发」一节包成独立的提示框。 */
+/** 把最后一节「启发」包成独立的提示框。 */
 export function wrapInsight(html) {
-  const m = html.match(/<h2 id="([^"]+)">([^<]*MetaInfer[^<]*)<\/h2>/);
+  const m = html.match(/<h2 id="([^"]+)">启发<\/h2>/);
   if (!m) return html;
   const head = html.slice(0, m.index);
   const rest = html.slice(m.index + m[0].length);
   const next = rest.indexOf('<h2');
   const body = next === -1 ? rest : rest.slice(0, next);
   const tail = next === -1 ? '' : rest.slice(next);
-  return `${head}<section class="insight"><h2 id="${m[1]}">${m[2]}</h2>${body}</section>${tail}`;
+  return `${head}<section class="insight"><h2 id="${m[1]}">启发</h2>${body}</section>${tail}`;
 }
 
 // ---------------------------------------------------------------- 内容读取
@@ -262,7 +277,6 @@ function readSection(key) {
         summary: data.summary || '',
         tags,
         order: data.order ? Number(data.order) : null,
-        kind: data.kind || '',
         html: wrapInsight(rendered.html),
         headings: rendered.headings,
       };
@@ -275,25 +289,63 @@ function readSection(key) {
   return pages;
 }
 
+// ---------------------------------------------------------------- 像素图标
+
+const px = (cells, fill) =>
+  `<svg class="px-icon" viewBox="0 0 ${cells[0].length} ${cells.length}" shape-rendering="crispEdges" aria-hidden="true">${cells
+    .map((row, y) =>
+      [...row]
+        .map((ch, x) => (ch === '#' ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${fill}"/>` : ''))
+        .join(''),
+    )
+    .join('')}</svg>`;
+
+const ICONS = {
+  home: px(['..####..', '.######.', '########', '#.####.#', '#.####.#', '#.####.#', '########'], 'currentColor'),
+  papers: px(['#######.', '#.....#.', '#.###.#.', '#.....#.', '#.###.#.', '#.....#.', '#######.'], 'currentColor'),
+  daily: px(['#.#.#.#.', '########', '#......#', '#.####.#', '#......#', '#.####.#', '########'], 'currentColor'),
+  doc: px(['######..', '#....#..', '#.##.###', '#....#..', '#.##.#..', '#....#..', '######..'], 'currentColor'),
+};
+
+const FAVICON =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231f1b2e'/%3E%3Crect x='3' y='1' width='2' height='2' fill='%23ffd23f'/%3E%3Crect x='1' y='5' width='2' height='2' fill='%231f8a5b'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23d6453d'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3C/svg%3E";
+
+const DAG_ART = `<svg class="dag-art" viewBox="0 0 64 44" shape-rendering="crispEdges" role="presentation">
+  <g fill="#1f1b2e">
+    <rect x="31" y="10" width="2" height="4"/><rect x="19" y="14" width="12" height="2"/><rect x="33" y="14" width="12" height="2"/>
+    <rect x="19" y="16" width="2" height="4"/><rect x="43" y="16" width="2" height="4"/>
+    <rect x="9" y="26" width="10" height="2"/><rect x="19" y="28" width="2" height="2"/><rect x="9" y="30" width="2" height="2"/>
+    <rect x="43" y="26" width="2" height="6"/><rect x="31" y="30" width="12" height="2"/>
+  </g>
+  <g stroke="#1f1b2e" stroke-width="2">
+    <rect x="24" y="2" width="16" height="8" fill="#ffd23f"/>
+    <rect x="12" y="20" width="16" height="6" fill="#1f8a5b"/>
+    <rect x="36" y="20" width="16" height="6" fill="#fbf3dc"/>
+    <rect x="2" y="32" width="14" height="8" fill="#fbf3dc"/>
+    <rect x="18" y="32" width="10" height="8" fill="#fbf3dc" stroke-dasharray="2 2"/>
+    <rect x="44" y="32" width="16" height="8" fill="#d6453d" class="blink"/>
+  </g>
+</svg>`;
+
 // ---------------------------------------------------------------- 模板
 
-const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E";
+const PAGE_COUNTS = { papers: 0, daily: 0 };
 
 function page({ title, description, root = '', active = '', breadcrumb, main, toc = [] }) {
   const nav = [
-    { key: 'home', href: `${root}index.html`, label: '首页', count: '' },
-    { key: 'papers', href: `${root}papers/index.html`, label: SECTIONS.papers.label, count: PAGE_COUNTS.papers },
-    { key: 'daily', href: `${root}daily/index.html`, label: SECTIONS.daily.label, count: PAGE_COUNTS.daily },
+    { key: 'home', href: `${root}index.html`, label: '首页', icon: ICONS.home, count: '' },
+    { key: 'papers', href: `${root}papers/index.html`, label: SECTIONS.papers.label, icon: ICONS.papers, count: PAGE_COUNTS.papers },
+    { key: 'daily', href: `${root}daily/index.html`, label: SECTIONS.daily.label, icon: ICONS.daily, count: PAGE_COUNTS.daily },
   ];
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#175d4e">
+<meta name="theme-color" content="#1f8a5b">
 <meta name="description" content="${escapeHtml(description)}">
 <title>${escapeHtml(title)} · ${SITE.title}</title>
-<link rel="icon" href="${ICON}">
+<link rel="icon" href="${FAVICON}">
 <link rel="stylesheet" href="${root}style.css">
 </head>
 <body>
@@ -301,7 +353,7 @@ function page({ title, description, root = '', active = '', breadcrumb, main, to
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
 <aside class="sidebar">
   <a href="${root}index.html" class="brand" aria-label="${SITE.title} 首页">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#ffd23f"/><rect x="0" y="6" width="2" height="2" fill="#1f8a5b"/><rect x="6" y="6" width="2" height="2" fill="#d6453d"/><rect x="3" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="4" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="2" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="5" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="1" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="6" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="0" y="5" width="1" height="1" fill="#fbf3dc"/><rect x="7" y="5" width="1" height="1" fill="#fbf3dc"/></svg></span>
     <span><strong>MetaInfer</strong><small>WIKI</small></span>
   </a>
   <div class="edition">PAPER READING · DAILY LOG</div>
@@ -309,7 +361,7 @@ function page({ title, description, root = '', active = '', breadcrumb, main, to
     ${nav
       .map(
         (n) =>
-          `<a class="nav-link${n.key === active ? ' active' : ''}" href="${n.href}">${n.label}${
+          `<a class="nav-link${n.key === active ? ' active' : ''}" href="${n.href}">${n.icon}<span>${n.label}</span>${
             n.count === '' ? '' : `<span class="nav-count">${n.count}</span>`
           }</a>`,
       )
@@ -324,7 +376,7 @@ function page({ title, description, root = '', active = '', breadcrumb, main, to
 <label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
 <div class="workspace">
   <header class="topbar">
-    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">≡</label>
     <div class="breadcrumb">${breadcrumb}</div>
   </header>
   <main id="main" tabindex="-1">
@@ -349,11 +401,12 @@ function reader({ p, root, index, total, prev, next, section }) {
     meta.push(`<a class="meta-link" href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)} ↗</a>`);
   }
   for (const t of p.tags) meta.push(`<span class="chip">${escapeHtml(t)}</span>`);
-  const position = p.section === 'papers' ? `${String(index + 1).padStart(2, '0')} / ${total}` : p.date;
+  const position = p.section === 'papers' ? `NO.${String(index + 1).padStart(2, '0')}` : p.date;
   const nav = `<nav class="lesson-bottom">
-      ${prev ? `<a class="pager" href="${prev.slug}.html"><small>上一篇</small><span>${escapeHtml(prev.title)}</span></a>` : '<span></span>'}
-      ${next ? `<a class="pager next" href="${next.slug}.html"><small>下一篇</small><span>${escapeHtml(next.title)}</span></a>` : '<span></span>'}
+      ${prev ? `<a class="pager" href="${prev.slug}.html"><small>← 上一篇</small><span>${escapeHtml(prev.title)}</span></a>` : '<span></span>'}
+      ${next ? `<a class="pager next" href="${next.slug}.html"><small>下一篇 →</small><span>${escapeHtml(next.title)}</span></a>` : '<span></span>'}
     </nav>`;
+  const body = p.html.replace(/src="img\//g, `src="${root}img/`);
   const main = `    <div class="reader-layout">
       <article class="reader-body">
         <a class="back-link" href="index.html">← ${section.label}</a>
@@ -363,11 +416,16 @@ function reader({ p, root, index, total, prev, next, section }) {
           ${p.en ? `<p class="en-title">${escapeHtml(p.en)}</p>` : ''}
           <div class="page-meta">${meta.join('')}</div>
         </header>
-        ${p.summary ? `<p class="summary">${escapeHtml(p.summary)}</p>` : ''}
-        ${p.html}
+        ${body}
         ${nav}
       </article>
-      ${tocFor(p)}
+      ${
+        p.headings.length
+          ? `<aside class="reader-sidebar"><div class="panel"><h3>本页目录</h3><nav class="toc">${p.headings
+              .map((h) => `<a href="#${h.id}">${escapeHtml(h.text)}</a>`)
+              .join('')}</nav></div></aside>`
+          : ''
+      }
     </div>`;
   return page({
     title: p.title,
@@ -380,28 +438,14 @@ function reader({ p, root, index, total, prev, next, section }) {
   });
 }
 
-function tocFor(p) {
-  if (!p.headings.length) return '';
-  return `<aside class="reader-sidebar">
-        <div class="panel"><h3>本页目录</h3><nav class="toc">${p.headings
-          .map((h) => `<a href="#${h.id}">${escapeHtml(h.text)}</a>`)
-          .join('')}</nav></div>
-      </aside>`;
-}
-
 function row(p, i) {
-  const meta = [];
-  if (p.venue) meta.push(`<span>${escapeHtml(p.venue)}</span>`);
-  if (p.date) meta.push(`<span>${escapeHtml(p.date)}</span>`);
-  for (const t of p.tags) meta.push(`<span>${escapeHtml(t)}</span>`);
   const lead = p.section === 'papers' ? String(i + 1).padStart(2, '0') : p.date.slice(5);
   return `        <a class="entry-row" href="${p.slug}.html">
           <span class="entry-index">${escapeHtml(lead)}</span>
           <span class="entry-info">
             <strong>${escapeHtml(p.title)}</strong>
-            ${p.en ? `<span class="entry-en">${escapeHtml(p.en)}</span>` : ''}
-            <span class="entry-summary">${escapeHtml(p.summary)}</span>
-            <span class="entry-meta">${meta.join('')}</span>
+            ${p.summary ? `<span class="entry-summary">${escapeHtml(p.summary)}</span>` : ''}
+            <span class="entry-meta">${p.venue ? `<span>${escapeHtml(p.venue)}</span>` : ''}${p.date && p.section === 'papers' ? `<span>${escapeHtml(p.date)}</span>` : ''}${p.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</span>
           </span>
         </a>`;
 }
@@ -445,40 +489,19 @@ function indexPage(key, pages) {
   });
 }
 
-const PAGE_COUNTS = { papers: 0, daily: 0 };
-
 function homePage(papers, daily) {
   const latest = daily.slice(-5).reverse();
   const hero = `    <section class="home-hero">
       <div class="hero-copy">
         <span class="eyebrow">METAINFER WIKI</span>
         <h1>把读过的论文和每天的学习，写成一条能回看的线索。</h1>
-        <p>每篇论文只讲思想：从背景和问题出发，看现有方法卡在哪里、论文换了一种什么思路、实验说明了什么，最后落到对 MetaInfer 的启发。</p>
+        <p>每篇只讲思想：从背景和问题出发，看现有方法卡在哪里、论文换了一种什么思路、实验说明了什么，最后落到启发。</p>
         <div class="hero-actions">
           <a class="button" href="papers/index.html">读论文分享</a>
           <a class="button secondary" href="daily/index.html">看每日学习</a>
         </div>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <svg viewBox="0 0 320 230" role="presentation">
-          <g class="edges" fill="none" stroke="#91a88a" stroke-width="1.6" stroke-linecap="round">
-            <path d="M160 40 C160 70, 96 66, 96 100"/>
-            <path d="M160 40 C160 70, 224 66, 224 100"/>
-            <path d="M96 128 C96 152, 60 150, 60 178"/>
-            <path d="M96 128 C96 152, 132 150, 132 178"/>
-            <path d="M224 128 C224 152, 224 150, 224 178"/>
-          </g>
-          <g class="nodes">
-            <rect x="132" y="16" width="56" height="24" rx="5" class="node done"/>
-            <rect x="68" y="100" width="56" height="24" rx="5" class="node done"/>
-            <rect x="196" y="100" width="56" height="24" rx="5" class="node running"/>
-            <rect x="32" y="178" width="56" height="24" rx="5" class="node"/>
-            <rect x="104" y="178" width="56" height="24" rx="5" class="node"/>
-            <rect x="196" y="178" width="56" height="24" rx="5" class="node ghost"/>
-          </g>
-        </svg>
-        <span class="hero-caption">GOAL → GROW → RUN → REVIEW</span>
-      </div>
+      <div class="hero-art">${DAG_ART}<span class="hero-caption">GOAL → GROW → RUN → REVIEW</span></div>
     </section>
     <div class="stats-strip">
       <div class="stat"><strong>${papers.length}</strong><span>篇分享论文</span></div>
@@ -501,12 +524,12 @@ ${papers.slice(0, 6).map((p, i) => row(p, i)).join('\n')}
       <aside>
         <div class="panel">
           <h3>两个板块</h3>
-          <a class="panel-link" href="papers/index.html"><strong>论文分享</strong><small>${SECTIONS.papers.intro}</small></a>
-          <a class="panel-link" href="daily/index.html"><strong>每日学习</strong><small>${SECTIONS.daily.intro}</small></a>
+          <a class="panel-link" href="papers/index.html"><strong>${ICONS.papers}论文分享</strong><small>${SECTIONS.papers.intro}</small></a>
+          <a class="panel-link" href="daily/index.html"><strong>${ICONS.daily}每日学习</strong><small>${SECTIONS.daily.intro}</small></a>
         </div>
         <div class="panel note-panel">
           <h3>怎么读</h3>
-          <p>每篇论文的最后一节「对 MetaInfer 的启发」是重点：它记录了这篇论文的想法能落到 MetaInfer 的哪个部件上。</p>
+          <p>每篇的最后一节「启发」是重点：前几条是判断，后面写这条想法和 MetaInfer 的关系。</p>
         </div>
       </aside>
     </div>`;
@@ -528,6 +551,16 @@ function write(relPath, content) {
   writeFileSync(target, content);
 }
 
+function copyDir(from, to) {
+  mkdirSync(to, { recursive: true });
+  for (const name of readdirSync(from)) {
+    const src = join(from, name);
+    const dst = join(to, name);
+    if (statSync(src).isDirectory()) copyDir(src, dst);
+    else copyFileSync(src, dst);
+  }
+}
+
 export function build() {
   const papers = readSection('papers');
   const daily = readSection('daily');
@@ -537,7 +570,7 @@ export function build() {
   if (existsSync(OUT)) rmSync(OUT, { recursive: true });
   mkdirSync(OUT, { recursive: true });
   write('.nojekyll', '');
-  copyFileSync(join(ROOT, 'static', 'style.css'), join(OUT, 'style.css'));
+  if (existsSync(STATIC)) copyDir(STATIC, OUT);
 
   for (const [key, pages] of [['papers', papers], ['daily', daily]]) {
     write(`${SECTIONS[key].dir}/index.html`, indexPage(key, pages));

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#175d4e">
+<meta name="theme-color" content="#1f8a5b">
 <meta name="description" content="WikiSkill 在执行轨迹和技能之间加了一层永不重置的 wiki，让每一轮技能演化都建立在累积的知识之上，在五个 benchmark 和五个模型上都好于现有的技能演化方法。">
 <title>WikiSkill：把 Agent 的经验编译成一份持续累积的知识库 · MetaInfer Wiki</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231f1b2e'/%3E%3Crect x='3' y='1' width='2' height='2' fill='%23ffd23f'/%3E%3Crect x='1' y='5' width='2' height='2' fill='%231f8a5b'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23d6453d'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -14,14 +14,14 @@
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
 <aside class="sidebar">
   <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#ffd23f"/><rect x="0" y="6" width="2" height="2" fill="#1f8a5b"/><rect x="6" y="6" width="2" height="2" fill="#d6453d"/><rect x="3" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="4" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="2" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="5" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="1" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="6" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="0" y="5" width="1" height="1" fill="#fbf3dc"/><rect x="7" y="5" width="1" height="1" fill="#fbf3dc"/></svg></span>
     <span><strong>MetaInfer</strong><small>WIKI</small></span>
   </a>
   <div class="edition">PAPER READING · DAILY LOG</div>
   <nav class="nav" aria-label="主导航">
-    <a class="nav-link" href="../index.html">首页</a>
-    <a class="nav-link active" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
-    <a class="nav-link" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+    <a class="nav-link" href="../index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="1" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>首页</span></a>
+    <a class="nav-link active" href="../papers/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="6" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="6" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="6" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/></svg><span>论文分享</span><span class="nav-count">16</span></a>
+    <a class="nav-link" href="../daily/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>每日学习</span><span class="nav-count">19</span></a>
   </nav>
   <div class="sidebar-note">
     <span class="eyebrow">ABOUT</span>
@@ -32,7 +32,7 @@
 <label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
 <div class="workspace">
   <header class="topbar">
-    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">≡</label>
     <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">论文分享</a><span>/</span><strong>WikiSkill：把 Agent 的经验编译成一份持续累积的知识库</strong></div>
   </header>
   <main id="main" tabindex="-1">
@@ -40,34 +40,33 @@
       <article class="reader-body">
         <a class="back-link" href="index.html">← 论文分享</a>
         <header class="page-header">
-          <span class="eyebrow">PAPER READING · 08 / 16</span>
+          <span class="eyebrow">PAPER READING · NO.08</span>
           <h1>WikiSkill：把 Agent 的经验编译成一份持续累积的知识库</h1>
           <p class="en-title">WikiSkill: Compiling Agent Experience into Persistent Knowledge for Skill Evolution</p>
           <div class="page-meta"><span class="meta-item">arXiv 2026</span><a class="meta-link" href="https://arxiv.org/abs/2608.27454" target="_blank" rel="noopener noreferrer">arXiv 2608.27454 ↗</a><span class="chip">Agent Skill</span><span class="chip">经验沉淀</span><span class="chip">论文</span></div>
         </header>
-        <p class="summary">WikiSkill 在执行轨迹和技能之间加了一层永不重置的 wiki，让每一轮技能演化都建立在累积的知识之上，在五个 benchmark 和五个模型上都好于现有的技能演化方法。</p>
         <h2 id="背景">背景</h2>
-<p>Agent skill 把指令、脚本和资源打包成一个文件系统目录，里面是带元数据和流程说明的 SKILL.md，不改模型参数就能给 Agent 补上领域里的流程知识。因为是文件，它可审计、可跨 Agent 复用，也能渐进披露。手写 skill 要预先猜 Agent 会缺什么，所以近来的工作让 Agent 在训练任务上跑，分析成功和失败的轨迹，再回头改技能。</p>
+<p>Agent skill 把指令、脚本和资源打包成一个文件系统目录，里面是带元数据和流程说明的 <code>SKILL.md</code>，不改模型参数就给 Agent 补上领域里的流程知识。</p>
+<ul><li><strong>因为是文件，它可审计、可跨 Agent 复用，也能渐进披露</strong></li><li><strong>手写 skill 要预先猜 Agent 会缺什么</strong></li><li>近来的工作让 Agent 在训练任务上跑，分析成功和失败的轨迹，再回头改技能</li></ul>
 <h2 id="问题">问题</h2>
-<p>技能演化里，学到的东西没有沉淀成一个能反复查阅的地方。例如在 ALFWorld 上，Agent 反复把东西拿起来、查看、再放回原处，维护者把这个循环记成一个 pattern，提案者第一轮提的技能 goal-directed-action 却太抽象，验证分数没涨，被拒了。这次被拒的提案和理由要是没留下来，下一轮很可能再提一个同样抽象的技能。</p>
-<h2 id="现有方法怎么解决">现有方法怎么解决</h2>
-<p>三类做法都试图把历史留住，留法各不相同。EvoSkill 维护一份提案及其评估结果的累积历史；Trace2Skill 从执行轨迹里提取教训，合并成对技能的更新；SkillOpt 用被拒编辑的反馈，加上按 epoch 给出的 meta guidance。三者共用同一个外层循环：跑 rollout、分析轨迹、提修改、用验证集把关。</p>
-<h2 id="现有方法的不足">现有方法的不足</h2>
-<p>它们留住的不是一份独立、持续演化的知识。EvoSkill 的历史是扁平的提案结果，Trace2Skill 的教训直接写进技能，SkillOpt 的反馈绑在单个技能文档的编辑上。某个错误是否跨多轮反复出现、被拒的提案为什么被拒，这些信息都散在各自的优化产物里，下一轮提案者要么看不到，要么得重新从轨迹里翻。</p>
-<h2 id="论文的方法">论文的方法</h2>
-<p>WikiSkill 在原始经验和可执行技能之间加了一层 wiki。工作区分三层：raw 存不可变的执行轨迹；wiki 存结构化知识，跨迭代累积、从不重置；skills 存当前生效的技能，可以回滚。每一轮四个角色：Inference Agent 用当前技能跑训练任务，训练时不给它读 wiki；Wiki Maintainer 抽样成功和失败轨迹做根因分析，写 pattern 页面并更新演化日志；Skill Proposer 是一个 ReAct agent，先读索引和 skill-impact.md，再按需读 pattern 页面和原始轨迹，每轮只提一个原子提案，新建或增量修改一个技能；最后在验证集上评估，涨分才接受，否则回滚技能。关键在于回滚只回滚技能，wiki 永远保留：外层 harness 每轮把提案的 diff、验证分数和接受与否写进 skill-impact.md，下一轮提案者先读它，不会重复提被拒过的方案。</p>
-<h2 id="实验与结果">实验与结果</h2>
-<p>实验覆盖 LiveMath、SealQA、SpreadsheetBench、OfficeQA、ALFWorld 五个 benchmark 和五个不同的模型，对手是 Trace2Skill、EvoSkill、SkillOpt 和不带技能的基线，三次独立进化取平均。WikiSkill 在五个模型上的平均分都最高，最多比各自最强的对手高 12.0 个点，带技能的较小模型还能超过不带技能的较大模型。技能可以跨模型迁移，但并不总是正面的；消融显示让提案者读 wiki 明显涨分，让执行方在训练时也读反而变差。</p>
-<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
-<p>最值得借鉴的是 wiki 这一层：把经验编译成持久、可累积、失败也不丢的知识。MetaInfer 的假设台账和事件日志已经是雏形，可以加一个类似 Wiki Maintainer 的低频角色，把 worker 的失败轨迹和 gc 的 postmortem 压成 pattern 页面，L1 lead 物化后继节点前先查一份 skill-impact 式的记录，被否决过的提案不再重复提名，这和 curator 只能提名、不能执行的权限设计一致。前提和风险有两处：论文里 wiki 只增不剪，而 MetaInfer 专家上下文只有 12 KB 预算，pattern 页面必须压得进 payload；另外执行方读到 wiki 会让轨迹变得没信息量，所以 worker 不该读到全局台账。</p></section>
+<p>技能演化里，<span class="c-red">学到的东西没有沉淀成一个能反复查阅的地方</span>。</p>
+<ul><li><span class="c-gray">例如在 ALFWorld 上，Agent 反复把东西拿起来、查看、再放回原处，维护者把这个循环记成一个 pattern</span></li><li><span class="c-gray">提案者第一轮提的技能 goal-directed-action 太抽象，验证分数没涨，被拒了</span></li><li><span class="c-red">这次被拒的提案和理由要是没留下来，下一轮很可能再提一个同样抽象的技能</span></li></ul>
+<h2 id="现有方法的局限">现有方法的局限</h2>
+<p>三类做法都试图把历史留住，留住的不是一份独立、持续演化的知识。</p>
+<ul><li><strong>EvoSkill</strong>：<span class="c-gray">历史是扁平的提案及其评估结果</span></li><li><strong>Trace2Skill</strong>：<span class="c-gray">教训直接写进技能</span></li><li><strong>SkillOpt</strong>：<span class="c-gray">反馈绑在单个技能文档的编辑上</span></li><li>三者共用同一个外层循环：<span class="c-gray">跑 rollout、分析轨迹、提修改、用验证集把关</span></li><li><span class="c-red">某个错误是否跨多轮反复出现、被拒的提案为什么被拒，散在各自的优化产物里</span></li></ul>
+<h2 id="wikiskill">WikiSkill</h2>
+<p>在原始经验和可执行技能之间加一层 wiki，工作区分三层。</p>
+<ul><li><strong>raw</strong>：<span class="c-green">不可变的执行轨迹</span></li><li><strong>wiki</strong>：<span class="c-green">结构化知识，跨迭代累积，从不重置</span></li><li><strong>skills</strong>：<span class="c-blue">当前生效的技能，可以回滚</span></li><li>每一轮四个角色<ul><li><strong>Inference Agent</strong>：<span class="c-gray">用当前技能跑训练任务，训练时不给它读 wiki</span></li><li><strong>Wiki Maintainer</strong>：<span class="c-gray">抽样成功和失败轨迹做根因分析，写 pattern 页面，更新演化日志</span></li><li><strong>Skill Proposer</strong>：<span class="c-gray">先读索引和 skill-impact.md，再按需读 pattern 页面和原始轨迹，每轮只提一个原子提案</span></li><li><strong>验证集评估</strong>：<span class="c-gray">涨分才接受，否则回滚技能</span></li></ul></li><li><span class="c-orange">回滚只回滚技能，wiki 永远保留</span></li><li>外层 harness 每轮把提案的 diff、验证分数和接受与否写进 skill-impact.md，下一轮提案者先读它</li></ul>
+<h2 id="实验评估">实验评估</h2>
+<ul><li>五个 benchmark（LiveMath、SealQA、SpreadsheetBench、OfficeQA、ALFWorld）× 五个模型，三次独立进化取平均</li><li>五个模型上的平均分都最高，比各自最强的对手高 3.3 到 <span class="c-orange">12.0</span> 个点</li><li>带技能的较小模型还能超过不带技能的较大模型</li><li>消融：提案者读 wiki，平均分从 48.7% 涨到 63.7%；执行方在训练时也读，反而降到 60.9%</li></ul>
+<section class="insight"><h2 id="启发">启发</h2>
+<ul><li>经验要编译成持久、可累积、失败也不丢的知识，被拒的提案和理由是其中最值钱的部分</li><li>回滚只回滚产物，不回滚知识，这条边界让失败也能留下痕迹</li><li>放到 MetaInfer 上：假设台账和事件日志可以再加一层 pattern 页面，把失败轨迹和超时善后的结论压进去</li><li>物化后继节点前先查一份提案被拒记录，被否决过的提案不再重复提名，这和只能提名、不能执行的权限设计一致</li><li>前提是 pattern 页面必须压得进专家上下文预算；执行方读到全局台账会让轨迹变得没信息量</li></ul></section>
         <nav class="lesson-bottom">
-      <a class="pager" href="07-agentic-memory.html"><small>上一篇</small><span>Agentic Memory：让 Agent 自己管长期和短期记忆</span></a>
-      <a class="pager next" href="09-cgap.html"><small>下一篇</small><span>CGAP：先编出工具依赖，再让 LLM 填参数</span></a>
+      <a class="pager" href="07-agentic-memory.html"><small>← 上一篇</small><span>Agentic Memory：让 Agent 自己管长期和短期记忆</span></a>
+      <a class="pager next" href="09-cgap.html"><small>下一篇 →</small><span>CGAP：先编出工具依赖，再让 LLM 填参数</span></a>
     </nav>
       </article>
-      <aside class="reader-sidebar">
-        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法怎么解决">现有方法怎么解决</a><a href="#现有方法的不足">现有方法的不足</a><a href="#论文的方法">论文的方法</a><a href="#实验与结果">实验与结果</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
-      </aside>
+      <aside class="reader-sidebar"><div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法的局限">现有方法的局限</a><a href="#wikiskill">WikiSkill</a><a href="#实验评估">实验评估</a><a href="#启发">启发</a></nav></div></aside>
     </div>
   </main>
   <footer class="site-footer">

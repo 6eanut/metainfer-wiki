@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#175d4e">
+<meta name="theme-color" content="#1f8a5b">
 <meta name="description" content="Anthropic 把 Claude 的 Artifact 装成 Mac 和 Windows 应用，背后是 Artifact 从可分享的工作产物变成用户日常依赖的常驻工具。">
-<title>Install as app：Artifact 从一次性的产物变成常驻应用 · MetaInfer Wiki</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<title>20261126 Install as app · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231f1b2e'/%3E%3Crect x='3' y='1' width='2' height='2' fill='%23ffd23f'/%3E%3Crect x='1' y='5' width='2' height='2' fill='%231f8a5b'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23d6453d'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -14,14 +14,14 @@
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
 <aside class="sidebar">
   <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#ffd23f"/><rect x="0" y="6" width="2" height="2" fill="#1f8a5b"/><rect x="6" y="6" width="2" height="2" fill="#d6453d"/><rect x="3" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="4" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="2" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="5" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="1" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="6" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="0" y="5" width="1" height="1" fill="#fbf3dc"/><rect x="7" y="5" width="1" height="1" fill="#fbf3dc"/></svg></span>
     <span><strong>MetaInfer</strong><small>WIKI</small></span>
   </a>
   <div class="edition">PAPER READING · DAILY LOG</div>
   <nav class="nav" aria-label="主导航">
-    <a class="nav-link" href="../index.html">首页</a>
-    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
-    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+    <a class="nav-link" href="../index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="1" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>首页</span></a>
+    <a class="nav-link" href="../papers/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="6" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="6" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="6" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/></svg><span>论文分享</span><span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>每日学习</span><span class="nav-count">19</span></a>
   </nav>
   <div class="sidebar-note">
     <span class="eyebrow">ABOUT</span>
@@ -32,8 +32,8 @@
 <label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
 <div class="workspace">
   <header class="topbar">
-    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
-    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>Install as app：Artifact 从一次性的产物变成常驻应用</strong></div>
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">≡</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>20261126 Install as app</strong></div>
   </header>
   <main id="main" tabindex="-1">
     <div class="reader-layout">
@@ -41,27 +41,35 @@
         <a class="back-link" href="index.html">← 每日学习</a>
         <header class="page-header">
           <span class="eyebrow">DAILY LOG · 2026-11-26</span>
-          <h1>Install as app：Artifact 从一次性的产物变成常驻应用</h1>
-          
+          <h1>20261126 Install as app</h1>
+          <p class="en-title">Turn Artifacts into Mac and Windows Apps</p>
           <div class="page-meta"><span class="meta-item">Anthropic</span><span class="meta-item">2026-11-26</span><span class="chip">Anthropic</span><span class="chip">Artifact</span><span class="chip">产品</span></div>
         </header>
-        <p class="summary">Anthropic 把 Claude 的 Artifact 装成 Mac 和 Windows 应用，背后是 Artifact 从可分享的工作产物变成用户日常依赖的常驻工具。</p>
         <h2 id="这是什么">这是什么</h2>
-<p>Anthropic 在官网首页发了一篇文章，介绍 Install as app 这个功能：把 Artifact 装成 Mac 和 Windows 上的应用，之后像打开普通软件一样打开它。文章介绍的就是 Turn Artifacts into Mac and Windows Apps 这件事，配套的 Artifact 介绍和用法在官网上都有材料。这件事当时在推特上有九百多万次查看。</p>
-<h2 id="讲了什么">讲了什么</h2>
-<p>Artifact 最初被设计成可以共享的工作产物，比如图标和网页，是用户和 AI 对话之后拿去跟别人汇报的东西。我自己的理解是，随着用户把日常工作流交给 AI 做成工具，Artifact 的角色变了：它不再是做完一次就分享出去的产物，而是用户每天都要用的常驻工具。既然用户已经开始依赖这些工具完成日常任务，它们就应该能像普通软件一样独立打开，这就是 Install as app 的动机。</p>
-<h2 id="关键点">关键点</h2>
-<p>Artifact 的产品形态是一步步变过来的。更早的 AI 只是网页里的对话；后来各家厂商在 web 后端给每个用户配一个 sandbox，在里面跑真实的 Python 进程，去做那些不需要大模型推理的确定性计算；再往后，sandbox 里的中间产物被直接送到前端做内嵌预览，用户不用下载就能看到生成的网页和 PPT。真正的转折是用户开始把「找论文、读论文、写文档、发布」这类固定的工作流交给 AI 做成工具，而工具本身就是 Artifact。影响落在软件生产模式上：过去是多个用户共用一款软件，人去适应统一的交互方式和业务逻辑；现在软件按每个人的实际工作流生成，每个人可以有自己的专属应用。</p>
-<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
-<p>这篇分享最值得 MetaInfer 借鉴的是「产物会从一次性交付变成常驻工具」这一步。MetaInfer 的节点报告和 L0 branch 的 BranchReport 现在都是一次性的结果说明，也许可以让 worker 把反复出现的实验流程直接写成节点 worktree 里的脚本，后面的节点复用它，而不是每次都让 LLM 重新推一遍，再用假设台账记下哪些产物被反复用到。前提是这些产物必须和节点的 commit 绑定，否则 DAG 回放时会出现「工具已经改过、结果却对不上」的情况。</p></section>
+<p>Anthropic 新推出的功能 Install as app：平时用的 Artifacts，以后可以像打开一个普通 APP 一样打开。</p>
+<ul><li>官方介绍文章发在 Anthropic 首页，标题是 Turn Artifacts into Mac and Windows Apps</li><li>Claude 官方账号在推特上发了帖：九百多万次查看，转发八千多，点赞七万多，收藏四万</li></ul>
+<figure><img src="../img/daily/20261126/01-p1-i1.png" alt="" loading="lazy"></figure>
+<figure><img src="../img/daily/20261126/02-p2-i2.png" alt="" loading="lazy"></figure>
+<h2 id="artifacts-是什么">Artifacts 是什么</h2>
+<p>Artifacts 是和 AI 沟通之后产出的、可以共享的工作产物或者中间产物，比如一个图标、一个网页。这是一个很大的概念。</p>
+<ul><li><strong>起点是在网页里对话</strong>：<span class="c-gray">你问一句，它答一句</span></li><li>之后各家厂商在后端包了一层 sandbox，沙箱、Docker 或者虚拟机，在里面跑一些简单的代码<ul><li><span class="c-gray">比如：做一道数学运算，大模型也能推理出来，但没有必要，用计算器或者一个 Python 进程算出来更靠谱</span></li><li><span class="c-gray">每个用户在后端有一个自己的 sandbox，里面跑真实的 Python 进程，把确定性的东西算出来</span></li></ul></li><li>再往后，厂商把 sandbox 里的中间产物直接送到了前端<ul><li>早期的做法是生成一个文档，用户通过浏览器下载到本地再打开</li><li>后来把 preview 内嵌到网页里，不用下载，直接在网页上就能看到生成的东西，再一步一步改</li></ul></li><li>网页和跑起来的代码进程都归到 Artifacts 里</li></ul>
+<figure><img src="../img/daily/20261126/03-p3-i4.png" alt="" loading="lazy"></figure>
+<h2 id="产品形态">产品形态</h2>
+<p>Artifacts 的形态是慢慢变过来的：先是生成一个网页，后来<span class="c-red">用户把固定的工作流交给 AI 开发成一个工具</span>。</p>
+<ul><li><span class="c-gray">比如：一个做自媒体的，流程是找论文、读论文、把论文写成文档、发布</span><ul><li><span class="c-gray">流程比较固定，用户就把它打包成一个工具，让 AI 做出来</span></li><li><span class="c-gray">这个工具本身也可以看作一个 Artifact</span></li></ul></li><li>Anthropic 是随着用户的使用才发现，<span class="c-red">人们开始把这些 Artifacts 当作日常工作里的常驻工具</span>，而不是做完一次就分享出去的东西</li><li>用户已经依赖这些工具完成日常任务，<strong>这些工具就应该像普通软件一样可以被<span class="c-orange">独立打开和使用</span></strong>，这是 Install as app 背后的 motivation</li></ul>
+<h2 id="会有什么影响">会有什么影响</h2>
+<p>影响落在软件生产的模式上：<span class="c-red">以前是人去适应软件，现在软件按人的实际工作流生成出来</span>。</p>
+<ul><li><strong><span class="c-green">以前</span></strong>：<span class="c-gray">多个用户用同一款软件，用户要适应统一的交互方式和业务逻辑</span><ul><li><span class="c-gray">比如：公司内部开发了一个软件，它有哪些接口、工具该怎么用，人得去学、去适应</span></li></ul></li><li><strong><span class="c-blue">现在</span></strong>：<span class="c-gray">软件按每个人的需求来定制，用户 A、用户 B、用户 C 各有自己专属的 APP，不存在适应一套通用标准的过程</span></li></ul>
+<figure><img src="../img/daily/20261126/04-p4-i5.png" alt="" loading="lazy"></figure>
+<ul><li><span class="c-red">Artifacts 从一次性的产物变成常驻的工具</span>，Install as app 把这个变化落到了产品上</li></ul>
+<section class="insight"><h2 id="启发">启发</h2>
+<ul><li><strong>一次性的产物变成常驻的工具，这一步才是真正改变使用方式的地方</strong></li><li>用户不需要通用标准，需要的是贴合自己流程的那一个</li><li>放到 MetaInfer 上：反复出现的实验流程应该沉淀成节点里可以复用的固定做法，后面的节点直接接着用</li><li>节点报告和子树压缩报告目前跑完就封存，可以往常驻工具的方向再想一步</li><li>前提是沉淀下来的东西跟着节点的版本一起封存，否则回放时会出现工具已经改过、结果却对不上</li></ul></section>
         <nav class="lesson-bottom">
-      <a class="pager" href="2026-11-25.html"><small>上一篇</small><span>CS2680 第 6 讲：Agent 的记忆与可靠性</span></a>
-      <a class="pager next" href="2026-11-27.html"><small>下一篇</small><span>CS2680 第 7 讲：怎么评测一个 Agent</span></a>
+      <a class="pager" href="2026-11-25.html"><small>← 上一篇</small><span>20261125 CS2680 第6讲</span></a>
+      <a class="pager next" href="2026-11-27.html"><small>下一篇 →</small><span>20261127 CS2680 第7讲</span></a>
     </nav>
       </article>
-      <aside class="reader-sidebar">
-        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#讲了什么">讲了什么</a><a href="#关键点">关键点</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
-      </aside>
+      <aside class="reader-sidebar"><div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#artifacts-是什么">Artifacts 是什么</a><a href="#产品形态">产品形态</a><a href="#会有什么影响">会有什么影响</a><a href="#启发">启发</a></nav></div></aside>
     </div>
   </main>
   <footer class="site-footer">

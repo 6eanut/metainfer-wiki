@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#175d4e">
+<meta name="theme-color" content="#1f8a5b">
 <meta name="description" content="把持续学习当成路由问题，每个任务到来前由 LLM 路由器同时选一个记忆系统和一簇状态，比单一全局历史高出最大可达 reward 的 15–30%，成本低 65–72%。">
 <title>Routed Continual Learning：让路由决定经验怎么存、和谁共享 · MetaInfer Wiki</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231f1b2e'/%3E%3Crect x='3' y='1' width='2' height='2' fill='%23ffd23f'/%3E%3Crect x='1' y='5' width='2' height='2' fill='%231f8a5b'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23d6453d'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -14,14 +14,14 @@
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
 <aside class="sidebar">
   <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#ffd23f"/><rect x="0" y="6" width="2" height="2" fill="#1f8a5b"/><rect x="6" y="6" width="2" height="2" fill="#d6453d"/><rect x="3" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="4" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="2" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="5" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="1" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="6" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="0" y="5" width="1" height="1" fill="#fbf3dc"/><rect x="7" y="5" width="1" height="1" fill="#fbf3dc"/></svg></span>
     <span><strong>MetaInfer</strong><small>WIKI</small></span>
   </a>
   <div class="edition">PAPER READING · DAILY LOG</div>
   <nav class="nav" aria-label="主导航">
-    <a class="nav-link" href="../index.html">首页</a>
-    <a class="nav-link active" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
-    <a class="nav-link" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+    <a class="nav-link" href="../index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="1" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>首页</span></a>
+    <a class="nav-link active" href="../papers/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="6" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="6" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="6" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/></svg><span>论文分享</span><span class="nav-count">16</span></a>
+    <a class="nav-link" href="../daily/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>每日学习</span><span class="nav-count">19</span></a>
   </nav>
   <div class="sidebar-note">
     <span class="eyebrow">ABOUT</span>
@@ -32,7 +32,7 @@
 <label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
 <div class="workspace">
   <header class="topbar">
-    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">≡</label>
     <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">论文分享</a><span>/</span><strong>Routed Continual Learning：让路由决定经验怎么存、和谁共享</strong></div>
   </header>
   <main id="main" tabindex="-1">
@@ -40,34 +40,34 @@
       <article class="reader-body">
         <a class="back-link" href="index.html">← 论文分享</a>
         <header class="page-header">
-          <span class="eyebrow">PAPER READING · 16 / 16</span>
+          <span class="eyebrow">PAPER READING · NO.16</span>
           <h1>Routed Continual Learning：让路由决定经验怎么存、和谁共享</h1>
           <p class="en-title">Routed Continual Learning</p>
           <div class="page-meta"><span class="meta-item">arXiv 2026</span><a class="meta-link" href="https://arxiv.org/abs/2610.38796" target="_blank" rel="noopener noreferrer">arXiv 2610.38796 ↗</a><span class="chip">持续学习</span><span class="chip">记忆系统</span><span class="chip">论文</span></div>
         </header>
-        <p class="summary">把持续学习当成路由问题，每个任务到来前由 LLM 路由器同时选一个记忆系统和一簇状态，比单一全局历史高出最大可达 reward 的 15–30%，成本低 65–72%。</p>
         <h2 id="背景">背景</h2>
-<p>大规模部署的 Agent 会反复遇到相关的问题，彼此的经验本来可以复用：省 token、少走弯路、不重复同一个错误。论文用的场景来自 CL-Bench：一个 instance 是一个问题，同一领域的一串 instance 叫一个 task，比如 text-to-SQL 转换或跟固定对手打扑克。真实环境里这些 task 交错到来，Agent 只拿到当前 prompt 和响应格式，没有任务标签。</p>
+<p>大规模部署的 Agent 会反复遇到相关的问题，彼此的经验本来可以复用。</p>
+<ul><li><strong>场景来自 CL-Bench</strong>：<span class="c-gray">一个 instance 是一个问题，同一领域的一串 instance 叫一个 task，比如 text-to-SQL 转换或跟固定对手打扑克</span></li><li><strong>真实环境里 task 交错到来</strong>：<span class="c-gray">Agent 只拿到当前 prompt 和响应格式，没有任务标签</span></li><li><strong>复用的收益</strong>：<span class="c-gray">省 token、少走弯路、不重复同一个错误</span></li></ul>
 <h2 id="问题">问题</h2>
-<p>没有一个保留经验的办法在所有场景下都好用。一份全局历史保留了所有细节，但越来越贵，还把不该放在一起的经验混在一起；压成一种固定的表示，成本降下来了，别的任务需要的细节又丢了。CL-Bench 自己的结论就是例子：每个 task 单独评测时，最朴素的 ICL（把历史放进上下文）比专门的记忆系统还强；可任务一旦交错，Global ICL 相对无状态只多出 0.015 的增益。</p>
-<h2 id="现有方法怎么解决">现有方法怎么解决</h2>
-<p>现有工作大致分三类。一类改 prompt 或增补上下文：APE 和 GEPA 离线迭代提示词，Dynamic Cheatsheet 和 ACE 维护一份跨问题不断增长的策略笔记。一类是记忆系统，区别主要在保留什么：MemGPT 保留原始上下文，Mem0 抽取事实，Reflexion 和 ReasoningBank 保留反思和推理策略，Voyager 保留技能。还有一类是 harness hook，在消息进入 Agent 自身逻辑之前拦截并改写，AutoGen 和生产环境的 guardrail 中间件都属于这种。</p>
-<h2 id="现有方法的不足">现有方法的不足</h2>
-<p>这三类做法都默认了一种表示、一份全局状态。编码任务想要 repo 索引，工具型任务想要样例，数据分析想要时间序列模型，它们要的本来就不一样。更麻烦的是事先不知道哪段经验对未来哪个问题有用：复用太宽会把无关状态混进来，该新建时不新建又断了迁移。论文还指出，就算只做分簇，对 ICL 有效，对本来就按相似度检索的 ReasoningBank 未必有效。</p>
-<h2 id="论文的方法">论文的方法</h2>
-<p>Routed Continual Learning 把持续学习当成一个路由问题：每个 instance 到来之前，一个 LLM router 做一次结构化输出调用，决定复用已有的 cluster 还是新建一个，新建时从固定的五个记忆系统里选一个。cluster 是某个记忆系统的隔离实例，有自己的状态和一段不可变的描述，说明哪些 instance 应该共享它。router 只看当前 prompt、各记忆系统的声明和每个 cluster 的摘要，看不到原始轨迹和内部状态，也没有任务标签和 reward。Context Memory Adapter 在 Agent 第一轮之前把选中 cluster 的状态注入上下文，结束后只用这条轨迹更新它，不改 Agent 的工具和输出格式。五个系统里，一个保留原始轨迹，一个蒸馏推理策略，三个维护数值状态。</p>
-<h2 id="实验与结果">实验与结果</h2>
-<p>实验把 CL-Bench 的任务和 τ3-Bench 银行客服的 instance 交错成一条流，在多个前沿模型上重复跑，对照是 Global ICL 这类只维护一份全局历史的做法。Routed CL 的 normalized reward 比 Global ICL 高出最大可达 reward 的 15–30%，估算 API 成本也低得多。拆开看，分簇这一步最有用，选记忆系统本身的增量很小；换成带任务标签的 ground-truth 分配也只比 router 略高，router 自己的选择则相当稳定，多数情况下选了同一个记忆系统、划出同一个分簇。</p>
-<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
-<p>这篇最值得借鉴的是：经验不该只有一份，谁和谁共享状态应该由路由决定。MetaInfer 的专家上下文有 12 KB 预算，L0 branch 把子树压成 BranchReport，可以照这个思路按实验方向或数据集把历史分区，每个分区只留一段不可变描述加轨迹计数，激活专家时先路由再取上下文。风险在于 router 是 LLM 判断，而 MetaInfer 的派发默认走确定性策略，引入时得让它只出提案、由 Host 校验；论文也只做了顺序处理，没有验证并发更新。</p></section>
+<p>没有一个保留经验的办法在所有场景下都好用。</p>
+<ul><li><strong><span class="c-green">一份全局历史</span></strong>：<span class="c-gray">保留了所有细节，但越来越贵，还把不该放在一起的经验混在一起</span></li><li><strong><span class="c-blue">压成一种固定的表示</span></strong>：<span class="c-gray">成本降下来了，别的任务需要的细节又丢了</span></li><li><span class="c-red">任务一旦交错，Global ICL 相对无状态只多出 0.015 的增益</span><ul><li><span class="c-gray">CL-Bench 里每个 task 单独评测时，最朴素的 ICL（把历史放进上下文）比专门的记忆系统还强</span></li></ul></li></ul>
+<h2 id="现有方法的局限">现有方法的局限</h2>
+<p>三类做法都默认了一种表示、一份全局状态。</p>
+<ul><li><strong>改 prompt 或增补上下文</strong>：<span class="c-gray">APE 和 GEPA 离线迭代提示词，Dynamic Cheatsheet 和 ACE 维护一份跨问题不断增长的策略笔记</span></li><li><strong>记忆系统</strong>：<span class="c-gray">MemGPT 保留原始上下文，Mem0 抽取事实，Reflexion 和 ReasoningBank 保留反思和推理策略，Voyager 保留技能</span></li><li><strong>harness hook</strong>：<span class="c-gray">在消息进入 Agent 自身逻辑之前拦截并改写，AutoGen 和生产环境的 guardrail 中间件都属于这种</span></li><li><strong>不同任务要的表示不一样</strong>：<span class="c-gray">编码任务想要 repo 索引，工具型任务想要样例，数据分析想要时间序列模型</span></li><li><strong>事先不知道哪段经验对未来哪个问题有用</strong>：<span class="c-gray">复用太宽会把无关状态混进来，该新建时不新建又断了迁移</span></li><li><span class="c-gray">就算只做分簇，对 ICL 有效，对本来就按相似度检索的 ReasoningBank 未必有效</span></li></ul>
+<h2 id="routed-continual-learning">Routed Continual Learning</h2>
+<p>把持续学习当成一个路由问题：<span class="c-red">每个 instance 到来之前，LLM router 同时决定复用哪个 cluster、用哪个记忆系统</span>。</p>
+<ul><li><strong>router 只做一次结构化输出调用</strong>：决定<span class="c-green">复用已有的 cluster</span>还是<span class="c-blue">新建一个</span>，<span class="c-gray">新建时从固定的五个记忆系统里选一个</span></li><li><strong>cluster 是某个记忆系统的隔离实例</strong>：<span class="c-gray">有自己的状态和一段不可变的描述，说明哪些 instance 应该共享它</span></li><li><strong>router 的输入有限</strong>：<span class="c-gray">只看当前 prompt、各记忆系统的声明和每个 cluster 的摘要，看不到原始轨迹和内部状态，也没有任务标签和 reward</span></li><li><strong>Context Memory Adapter</strong>：<span class="c-gray">在 Agent 第一轮之前把选中 cluster 的状态注入上下文，结束后只用这条轨迹更新它，不改 Agent 的工具和输出格式</span></li><li><strong>五个记忆系统</strong>：<span class="c-gray">一个保留原始轨迹，一个蒸馏推理策略，三个维护数值状态</span></li></ul>
+<h2 id="实验评估">实验评估</h2>
+<p>实验把 CL-Bench 的任务和 τ3-Bench 银行客服的 instance 交错成一条流，在多个前沿模型上重复跑，对照是只维护一份全局历史的 Global ICL。</p>
+<ul><li><strong>normalized reward 比 Global ICL 高出最大可达 reward 的 15–30%</strong>：<span class="c-gray">估算 API 成本低 65–72%</span></li><li><strong><span class="c-red">分簇这一步最有用</span></strong>：<span class="c-gray">选记忆系统本身只多出 0.002 到 0.076</span></li><li><strong>带任务标签的 ground-truth 分配只比 router 略高</strong>：<span class="c-gray">Opus 5 上只高 0.008，Gemini 3.7 Flash 上高 0.071</span></li><li><strong>router 自己的选择相当稳定</strong>：<span class="c-gray">86% 的情况下选了同一个记忆系统，91% 的情况下划出同一个分簇</span></li><li><span class="c-gray">只做了顺序处理，没有验证并发更新</span></li></ul>
+<section class="insight"><h2 id="启发">启发</h2>
+<ul><li><strong>经验不该只有一份，<span class="c-orange">谁和谁共享状态应该由路由决定</span></strong></li><li>专家上下文有 12 KB 预算，可以按实验方向或数据集把历史分区，每个分区只留一段不可变描述加轨迹计数</li><li>激活专家时先路由再取上下文，而不是把所有历史压进一份报告</li><li>router 是 LLM 判断，派发默认走确定性策略，引入时让它只出提案、由 Host 校验</li><li>风险：论文只做了顺序处理，并发更新没有验证</li></ul></section>
         <nav class="lesson-bottom">
-      <a class="pager" href="15-evoskill.html"><small>上一篇</small><span>EvoSkill：让 Agent 从失败经验里自动长出技能</span></a>
+      <a class="pager" href="15-evoskill.html"><small>← 上一篇</small><span>EvoSkill：让 Agent 从失败经验里自动长出技能</span></a>
       <span></span>
     </nav>
       </article>
-      <aside class="reader-sidebar">
-        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法怎么解决">现有方法怎么解决</a><a href="#现有方法的不足">现有方法的不足</a><a href="#论文的方法">论文的方法</a><a href="#实验与结果">实验与结果</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
-      </aside>
+      <aside class="reader-sidebar"><div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法的局限">现有方法的局限</a><a href="#routed-continual-learning">Routed Continual Learning</a><a href="#实验评估">实验评估</a><a href="#启发">启发</a></nav></div></aside>
     </div>
   </main>
   <footer class="site-footer">

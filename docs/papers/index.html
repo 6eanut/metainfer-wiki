@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#175d4e">
-<meta name="description" content="论文阅读与分享活动的 16 篇论文。每篇按同一条线索展开：背景、问题、现有方法、现有方法的不足、论文的方法、实验与结果，最后是对 MetaInfer 的启发。">
+<meta name="theme-color" content="#1f8a5b">
+<meta name="description" content="论文阅读与分享活动的 16 篇论文。每篇按同一条线索展开：背景、问题、现有方法的局限、论文的方法、实验评估，最后是启发。">
 <title>论文分享 · MetaInfer Wiki</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231f1b2e'/%3E%3Crect x='3' y='1' width='2' height='2' fill='%23ffd23f'/%3E%3Crect x='1' y='5' width='2' height='2' fill='%231f8a5b'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23d6453d'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -14,14 +14,14 @@
 <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
 <aside class="sidebar">
   <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#ffd23f"/><rect x="0" y="6" width="2" height="2" fill="#1f8a5b"/><rect x="6" y="6" width="2" height="2" fill="#d6453d"/><rect x="3" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="4" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="2" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="5" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="1" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="6" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="0" y="5" width="1" height="1" fill="#fbf3dc"/><rect x="7" y="5" width="1" height="1" fill="#fbf3dc"/></svg></span>
     <span><strong>MetaInfer</strong><small>WIKI</small></span>
   </a>
   <div class="edition">PAPER READING · DAILY LOG</div>
   <nav class="nav" aria-label="主导航">
-    <a class="nav-link" href="../index.html">首页</a>
-    <a class="nav-link active" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
-    <a class="nav-link" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+    <a class="nav-link" href="../index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="1" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>首页</span></a>
+    <a class="nav-link active" href="../papers/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="6" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="6" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="6" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/></svg><span>论文分享</span><span class="nav-count">16</span></a>
+    <a class="nav-link" href="../daily/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>每日学习</span><span class="nav-count">19</span></a>
   </nav>
   <div class="sidebar-note">
     <span class="eyebrow">ABOUT</span>
@@ -32,7 +32,7 @@
 <label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
 <div class="workspace">
   <header class="topbar">
-    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">≡</label>
     <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><strong>论文分享</strong></div>
   </header>
   <main id="main" tabindex="-1">
@@ -40,7 +40,7 @@
       <div>
         <span class="overline">PAPER READING</span>
         <h1>论文分享</h1>
-        <p>论文阅读与分享活动的 16 篇论文。每篇按同一条线索展开：背景、问题、现有方法、现有方法的不足、论文的方法、实验与结果，最后是对 MetaInfer 的启发。</p>
+        <p>论文阅读与分享活动的 16 篇论文。每篇按同一条线索展开：背景、问题、现有方法的局限、论文的方法、实验评估，最后是启发。</p>
       </div>
       <span class="source-tag">共 16 篇</span>
     </div>
@@ -49,7 +49,6 @@
           <span class="entry-index">01</span>
           <span class="entry-info">
             <strong>Humanize：把「什么时候算做完」交给独立的评审</strong>
-            <span class="entry-en">Humanize: Judgement Engineering for Agentic Coding</span>
             <span class="entry-summary">Humanize 用「计划合同、异厂商评审、72 道机械闸门」编排编码 Agent，让独立评审而不是写代码的 Agent 决定任务是否完成；118 份真实 loop 的复盘显示评审能抓住夸大的完成声明，但停止条件仍是弱项。</span>
             <span class="entry-meta"><span>arXiv 2026</span><span>Agentic Coding</span><span>评审</span><span>论文</span></span>
           </span>
@@ -58,7 +57,6 @@
           <span class="entry-index">02</span>
           <span class="entry-info">
             <strong>A-MEM：让 Agent 的记忆长成一张会进化的知识网络</strong>
-            <span class="entry-en">A-MEM: Agentic Memory for LLM Agents</span>
             <span class="entry-summary">A-MEM 借用卡片盒方法，让每条新记忆由 LLM 生成上下文描述、关键词和标签，自动和相近的旧记忆建链并反过来更新旧记忆；在长对话问答上多跳推理明显更好，token 用量比基线少 85% 到 93%。</span>
             <span class="entry-meta"><span>NeurIPS 2025</span><span>2026-10-26</span><span>记忆系统</span><span>Agent</span><span>论文</span></span>
           </span>
@@ -67,7 +65,6 @@
           <span class="entry-index">03</span>
           <span class="entry-info">
             <strong>MemEvolve：让记忆系统连同它的架构一起进化</strong>
-            <span class="entry-en">MemEvolve: Meta-Evolution of Agent Memory Systems</span>
             <span class="entry-summary">MemEvolve 把记忆系统拆成 encode、store、retrieve、manage 四个模块，用「诊断、再设计」的外层循环让 LLM 修改记忆架构本身；在四个 agentic benchmark 上最多提升 17.06%，进化出的架构还能跨任务、跨模型、跨框架迁移。</span>
             <span class="entry-meta"><span>arXiv 2025</span><span>2026-10-26</span><span>记忆系统</span><span>自进化</span><span>论文</span></span>
           </span>
@@ -76,7 +73,6 @@
           <span class="entry-index">04</span>
           <span class="entry-info">
             <strong>AB-MCTS：在「再采样一个」和「把已有的改深」之间自适应地选</strong>
-            <span class="entry-en">Wider or Deeper? Scaling LLM Inference-Time Compute with Adaptive Branching Tree Search</span>
             <span class="entry-summary">AB-MCTS 在搜索树的每个节点上用贝叶斯后验和 Thompson 采样决定是「变宽」生成新候选，还是「变深」用外部反馈改进已有候选；在 LiveCodeBench、CodeContest、ARC-AGI 和 MLE-Bench 上平均排名优于重复采样和标准 MCTS。</span>
             <span class="entry-meta"><span>NeurIPS 2025</span><span>推理时计算</span><span>搜索</span><span>论文</span></span>
           </span>
@@ -85,7 +81,6 @@
           <span class="entry-index">05</span>
           <span class="entry-info">
             <strong>MetaRSI-v1：让自我改进同时动数据、脚手架和权重</strong>
-            <span class="entry-en">MetaRSI / RSI2: A Meta-Recursive Self-Improving System for Recursive Self-Improving Systems Themselves</span>
             <span class="entry-summary">把自我改进拆成三个写表面互不重叠的算子，用一条新鲜度规则决定它们能不能接，再让一个调度器决定顺序和提案策略，实验里比最强的固定顺序组合高 3.6 分。</span>
             <span class="entry-meta"><span>arXiv 2026</span><span>自我改进</span><span>Agent 脚手架</span><span>论文</span></span>
           </span>
@@ -94,7 +89,6 @@
           <span class="entry-index">06</span>
           <span class="entry-info">
             <strong>FlexA-Mem：每次调用重新渲染的记忆</strong>
-            <span class="entry-en">FlexA-Mem: Budget-Adaptive Agentic Memory for LLM Agents</span>
             <span class="entry-summary">把历史只写一次存成不可变的原文，每次调用再按剩下的 token 预算渲染出一条时间线加逐字细节，一个存储同时应付多步任务和事实回忆。</span>
             <span class="entry-meta"><span>arXiv 2026</span><span>Agent 记忆</span><span>上下文预算</span><span>论文</span></span>
           </span>
@@ -103,7 +97,6 @@
           <span class="entry-index">07</span>
           <span class="entry-info">
             <strong>Agentic Memory：让 Agent 自己管长期和短期记忆</strong>
-            <span class="entry-en">Agentic Memory: Learning Unified Long-Term and Short-Term Memory Management for Large Language Model Agents</span>
             <span class="entry-summary">把长期记忆和短期记忆的操作做成六个工具交给 Agent 自己调用，再用三段式强化学习把终局奖励回传到每一次记忆决策，五个长程 benchmark 上平均分最高。</span>
             <span class="entry-meta"><span>ACL 2026</span><span>2026-11-02</span><span>Agent 记忆</span><span>强化学习</span><span>论文</span></span>
           </span>
@@ -112,7 +105,6 @@
           <span class="entry-index">08</span>
           <span class="entry-info">
             <strong>WikiSkill：把 Agent 的经验编译成一份持续累积的知识库</strong>
-            <span class="entry-en">WikiSkill: Compiling Agent Experience into Persistent Knowledge for Skill Evolution</span>
             <span class="entry-summary">WikiSkill 在执行轨迹和技能之间加了一层永不重置的 wiki，让每一轮技能演化都建立在累积的知识之上，在五个 benchmark 和五个模型上都好于现有的技能演化方法。</span>
             <span class="entry-meta"><span>arXiv 2026</span><span>Agent Skill</span><span>经验沉淀</span><span>论文</span></span>
           </span>
@@ -121,7 +113,6 @@
           <span class="entry-index">09</span>
           <span class="entry-info">
             <strong>CGAP：先编出工具依赖，再让 LLM 填参数</strong>
-            <span class="entry-en">Capability-Grounded Agentic Planning</span>
             <span class="entry-summary">把工具目录确定性地编译成只跟踪字段可用性的 PDDL 模型，由经典规划器排调用顺序，LLM 负责解析目标、选参数和验收结果，四个 benchmark 上比普通工具调用 Agent 最多高 28.9 分。</span>
             <span class="entry-meta"><span>arXiv 2026</span><span>2026-11-09</span><span>工具调用</span><span>规划</span><span>论文</span></span>
           </span>
@@ -130,7 +121,6 @@
           <span class="entry-index">10</span>
           <span class="entry-info">
             <strong>EvoTeam：让多智能体团队的协作经验按适用范围分装</strong>
-            <span class="entry-en">EvoTeam: Multi-Agent Collaboration via Evolving Teams</span>
             <span class="entry-summary">EvoTeam 把协作经验装进可复用的团队里，交互规则只在团队内部累积，个人 skill 跟着 Agent 跨团队走，在四个 benchmark 混合进化时六项指标全部领先。</span>
             <span class="entry-meta"><span>arXiv 2026</span><span>多智能体</span><span>协作进化</span><span>论文</span></span>
           </span>
@@ -139,7 +129,6 @@
           <span class="entry-index">11</span>
           <span class="entry-info">
             <strong>EvoTool：把工具调用拆成四个模块，只改出错的那一个</strong>
-            <span class="entry-en">EvoTool: Self-Evolving Tool-Use Policy Optimization in LLM Agents via Blame-Aware Mutation and Diversity-Aware Selection</span>
             <span class="entry-summary">EvoTool 把 Agent 的 tool-use 策略拆成 Planner、Selector、Caller、Synthesizer 四个模块，用执行轨迹判断哪个模块该为失败负责，然后只改那一个，在四个 benchmark 上平均比最强基线高 5 分以上。</span>
             <span class="entry-meta"><span>arXiv 2026</span><span>2026-11-09</span><span>tool-use</span><span>自我进化</span><span>论文</span></span>
           </span>
@@ -148,7 +137,6 @@
           <span class="entry-index">12</span>
           <span class="entry-info">
             <strong>Dream-RSI：把跑完的探索历史当模拟器，在里面「做梦」改探索策略</strong>
-            <span class="entry-en">Dream-RSI: Recursive Self-Improvement through Evolving Worlds</span>
             <span class="entry-summary">Dream-RSI 把累积下来的 discovery 树当成回放模拟器，在里面低成本地评估和改写探索策略，再部署回线上继续探索，在四个领域的九个任务上质量有竞争力、发现效率更高。</span>
             <span class="entry-meta"><span>arXiv 2026</span><span>递归自我改进</span><span>探索策略</span><span>论文</span></span>
           </span>
@@ -157,7 +145,6 @@
           <span class="entry-index">13</span>
           <span class="entry-info">
             <strong>JustGoal：只给一个目标，AI 基线就超过了专家 kernel</strong>
-            <span class="entry-en">JustGoal: With Only a Goal, the AI Baseline Is Above the Expert Kernels</span>
             <span class="entry-summary">把 kernel 专用的评测设施、领域知识和搜索流程全部拿掉，只给通用 Agent 目标和约束，它在 10 个算子中的 8 个上超过了人工维护的开源库。</span>
             <span class="entry-meta"><span>arXiv 2026</span><span>GPU kernel</span><span>Agent</span><span>论文</span></span>
           </span>
@@ -166,7 +153,6 @@
           <span class="entry-index">14</span>
           <span class="entry-info">
             <strong>RSI Tax：递归自我改进什么时候不划算</strong>
-            <span class="entry-en">The RSI Tax: When Recursive Self-Improvement Is Not Worth the Cost</span>
             <span class="entry-summary">把自我改进过程花的 token 也记进总账后，一个只改一份 2048 token 笔记的简单基线在准确率上追平或超过三种主流 RSI 方法，同时少用约 66% 到 71% 的 token。</span>
             <span class="entry-meta"><span>arXiv 2026</span><span>自我改进</span><span>Agent</span><span>论文</span></span>
           </span>
@@ -175,7 +161,6 @@
           <span class="entry-index">15</span>
           <span class="entry-info">
             <strong>EvoSkill：让 Agent 从失败经验里自动长出技能</strong>
-            <span class="entry-en">EvoSkill: Automated Skill Discovery for Multi-Agent Systems</span>
             <span class="entry-summary">EvoSkill 让 Agent 分析自己的执行失败、提出并生成结构化的技能目录，在留出验证集上择优保留，在四个 benchmark 上大幅提升准确率，并且明显好于演化 prompt。</span>
             <span class="entry-meta"><span>COLM 2026</span><span>2026-11-16</span><span>Agent Skill</span><span>自我改进</span><span>论文</span></span>
           </span>
@@ -184,7 +169,6 @@
           <span class="entry-index">16</span>
           <span class="entry-info">
             <strong>Routed Continual Learning：让路由决定经验怎么存、和谁共享</strong>
-            <span class="entry-en">Routed Continual Learning</span>
             <span class="entry-summary">把持续学习当成路由问题，每个任务到来前由 LLM 路由器同时选一个记忆系统和一簇状态，比单一全局历史高出最大可达 reward 的 15–30%，成本低 65–72%。</span>
             <span class="entry-meta"><span>arXiv 2026</span><span>持续学习</span><span>记忆系统</span><span>论文</span></span>
           </span>
