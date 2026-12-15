@@ -1,16 +1,17 @@
 /* MetaInfer Wiki · 像素风
-   字体：Fusion Pixel（10px 用于正文，12px 用于标题），按整数倍放大保证像素锐利。
+   字体：Fusion Pixel 10px（开源像素字体，OFL 1.1），按 2 / 3 / 4 倍整数放大保证像素锐利。
    配色：墨紫线框 + 米色纸 + 像素绿主色，黄 / 红 / 蓝 / 橙做点缀。 */
 
 @font-face {
   font-family: 'Fusion Pixel 10';
-  src: url('fonts/fusion-pixel-10px-proportional.woff2') format('woff2');
+  src: url('fonts/fusion-pixel-10px-proportional-zh_hans.otf.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
-  font-family: 'Fusion Pixel 12';
-  src: url('fonts/fusion-pixel-12px-proportional.woff2') format('woff2');
+  font-family: 'Fusion Pixel 10';
+  src: url('fonts/fusion-pixel-10px-proportional-latin.otf.woff2') format('woff2');
   font-display: swap;
+  unicode-range: U+0000-024F, U+2000-206F, U+2190-21FF, U+25A0-25FF, U+2600-26FF;
 }
 
 :root {
@@ -27,7 +28,7 @@
   --gray: #868b94;
   --hl: #fff27a;
   --pixel-body: 'Fusion Pixel 10', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', monospace;
-  --pixel-head: 'Fusion Pixel 12', 'Fusion Pixel 10', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', monospace;
+  --pixel-head: 'Fusion Pixel 10', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', monospace;
   --border: 3px solid var(--ink);
   --shadow: 6px 6px 0 var(--ink);
   --shadow-sm: 4px 4px 0 var(--ink);
@@ -55,9 +56,9 @@ a:hover { background: var(--yellow); color: var(--ink); }
 a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 p { margin: 0 0 0.9em; }
 h1, h2, h3, h4 { font-family: var(--pixel-head); line-height: 1.5; margin: 0; font-weight: 400; }
-h1 { font-size: 36px; }
+h1 { font-size: 40px; }
 h2 { font-size: 30px; }
-h3 { font-size: 24px; }
+h3 { font-size: 20px; }
 small { font-size: 20px; }
 strong { font-weight: 400; background: linear-gradient(transparent 62%, var(--yellow) 62%); padding: 0 2px; }
 code { font-family: var(--pixel-body); background: #fff; border: 2px solid var(--ink); padding: 0 6px; }
@@ -104,7 +105,7 @@ th { background: var(--yellow); font-weight: 400; }
 .brand:hover { background: none; }
 .brand-mark { width: 50px; height: 50px; background: var(--ink); display: grid; place-items: center; flex: none; }
 .brand-mark svg { width: 40px; height: 40px; }
-.brand strong { font-family: var(--pixel-head); font-size: 24px; display: block; line-height: 1.2; background: none; }
+.brand strong { font-family: var(--pixel-head); font-size: 30px; display: block; line-height: 1.2; background: none; }
 .brand small { font-size: 20px; color: var(--gray); letter-spacing: 0.2em; line-height: 1.2; display: block; }
 .edition { color: var(--gray); font-size: 20px; letter-spacing: 0.06em; margin: 22px 0 16px; }
 .nav-link { display: flex; align-items: center; gap: 12px; padding: 8px 12px; margin: 8px 0; color: var(--ink); border: 3px solid transparent; text-decoration: none; }
@@ -148,7 +149,7 @@ main:focus { outline: none; }
 .hero-caption { letter-spacing: 0.1em; color: var(--gray); }
 .stats-strip { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--ink); border: var(--border); box-shadow: var(--shadow); margin: 26px 0 34px; gap: 3px; }
 .stat { background: var(--panel); padding: 14px 22px; display: flex; gap: 14px; align-items: baseline; }
-.stat strong { font-family: var(--pixel-head); font-size: 36px; background: none; line-height: 1.2; color: var(--green-dark); }
+.stat strong { font-family: var(--pixel-head); font-size: 40px; background: none; line-height: 1.2; color: var(--green-dark); }
 .stat span { color: var(--gray); }
 .home-columns { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 30px; align-items: start; }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
@@ -179,7 +180,7 @@ main:focus { outline: none; }
 .entry-row:hover strong { background: var(--yellow); }
 .entry-index { font-family: var(--pixel-head); background: var(--ink); color: var(--yellow); padding: 0 10px; line-height: 1.6; flex: none; min-width: 62px; text-align: center; margin-top: 4px; }
 .entry-info { display: block; min-width: 0; }
-.entry-info strong { display: inline; font-weight: 400; background: none; font-size: 24px; line-height: 1.6; }
+.entry-info strong { display: inline; font-weight: 400; background: none; font-size: 20px; line-height: 1.9; }
 .entry-summary { display: block; color: #5b5670; line-height: 1.8; margin-top: 6px; }
 .entry-meta { display: flex; gap: 16px; flex-wrap: wrap; color: var(--gray); margin-top: 8px; }
 .entry-list.compact .entry-row { padding: 14px 18px; gap: 16px; }
@@ -246,7 +247,7 @@ main:focus { outline: none; }
   main { padding: 22px 14px 38px; }
   .home-hero { padding: 22px 18px; }
   h1 { font-size: 30px; }
-  h2 { font-size: 24px; }
+  h2 { font-size: 20px; }
   .page-intro { flex-direction: column; align-items: flex-start; }
   .entry-row { padding: 16px 14px; gap: 12px; }
   .entry-index { min-width: 54px; }
