@@ -189,6 +189,18 @@ main:focus { outline: none; }
 /* ---------- 正文 ---------- */
 .reader-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 30px; align-items: start; }
 .reader-body { background: var(--panel); border: var(--border); box-shadow: var(--shadow); padding: 30px 36px 26px; min-width: 0; }
+/* 正文用系统字体，保证长文好读；标题和界面保持像素字体 */
+.reader-body {
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', 'WenQuanYi Micro Hei', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.9;
+  -webkit-font-smoothing: antialiased;
+}
+.reader-body h1, .reader-body h2, .reader-body h3 { font-family: var(--pixel-head); line-height: 1.5; }
+.reader-body strong { font-weight: 700; background: linear-gradient(transparent 68%, var(--yellow) 68%); }
+.reader-body code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace; font-size: 16px; }
+.reader-body pre code { font-size: 15px; line-height: 1.7; }
+.reader-body img { image-rendering: auto; }
 .back-link { display: inline-block; margin-bottom: 16px; }
 .page-header { border-bottom: var(--border); padding-bottom: 18px; margin-bottom: 24px; }
 .page-header h1 { margin: 8px 0 6px; }
