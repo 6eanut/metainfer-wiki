@@ -545,6 +545,48 @@ ${papers.slice(0, 6).map((p, i) => row(p, i)).join('\n')}
 
 // ---------------------------------------------------------------- 构建
 
+/** 根目录下的跳转页：让 /2026-12-14.html 这类手输或旧地址也能打开。 */
+function redirectPage(target, title) {
+  const url = escapeHtml(target);
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url=${url}">
+<meta name="robots" content="noindex">
+<title>${escapeHtml(title)}</title>
+<link rel="canonical" href="${url}">
+<script>location.replace(${JSON.stringify(target)} + location.search + location.hash);</script>
+</head>
+<body>
+<p>页面已移到 <a href="${url}">${url}</a>。</p>
+</body>
+</html>
+`;
+}
+
+function notFoundPage() {
+  const main = `    <div class="panel not-found">
+      <span class="eyebrow">404</span>
+      <h1>页面不存在</h1>
+      <p>这个地址没有对应的页面。每篇笔记都在「每日学习」或「论文分享」目录下，例如 <code>daily/2026-12-14.html</code>。</p>
+      <div class="hero-actions">
+        <a class="button" href="index.html">回首页</a>
+        <a class="button secondary" href="daily/index.html">每日学习</a>
+        <a class="button secondary" href="papers/index.html">论文分享</a>
+      </div>
+    </div>`;
+  return page({
+    title: '页面不存在',
+    description: '这个地址没有对应的页面。',
+    root: '',
+    active: '',
+    breadcrumb: '<strong>页面不存在</strong>',
+    main,
+  });
+}
+
 function write(relPath, content) {
   const target = join(OUT, relPath);
   mkdirSync(dirname(target), { recursive: true });
@@ -585,9 +627,11 @@ export function build() {
         section: SECTIONS[key],
       });
       write(`${SECTIONS[key].dir}/${p.slug}.html`, html);
+      write(`${p.slug}.html`, redirectPage(`${SECTIONS[key].dir}/${p.slug}.html`, p.title));
     });
   }
   write('index.html', homePage(papers, daily));
+  write('404.html', notFoundPage());
   return { papers: papers.length, daily: daily.length };
 }
 

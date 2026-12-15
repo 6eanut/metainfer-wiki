@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { parseFrontMatter, renderMarkdown, wrapInsight, slugify, escapeHtml, inline, build } from '../build.mjs';
 
 test('parseFrontMatter 读取字段、列表和正文', () => {
@@ -86,4 +87,13 @@ test('build 生成首页、两个板块索引和每页 HTML', () => {
   const result = build();
   assert.equal(result.papers, 16, '论文板块应有 16 篇');
   assert.equal(result.daily, 19, '每日板块应有 19 篇');
+});
+
+test('build 生成根目录跳转页和 404 页', () => {
+  build();
+  const root = new URL('../docs/', import.meta.url).pathname;
+  const stub = readFileSync(`${root}2026-12-14.html`, 'utf8');
+  assert.match(stub, /http-equiv="refresh" content="0; url=daily\/2026-12-14\.html"/);
+  assert.match(readFileSync(`${root}01-humanize.html`, 'utf8'), /url=papers\/01-humanize\.html/);
+  assert.match(readFileSync(`${root}404.html`, 'utf8'), /<h1>页面不存在<\/h1>/);
 });

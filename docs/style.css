@@ -166,6 +166,8 @@ main:focus { outline: none; }
 .panel-link:hover strong { background: var(--yellow); }
 .note-panel { background: #fff7c9; }
 .note-panel p { margin: 0; }
+.not-found { max-width: 640px; margin: 40px auto; }
+.not-found h1 { margin: 8px 0 12px; }
 
 /* ---------- 列表 ---------- */
 .page-intro { margin-bottom: 26px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
