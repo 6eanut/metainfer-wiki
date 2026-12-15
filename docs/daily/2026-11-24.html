@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="这一讲用控制图、任务图、通信图三张图拆解八种多 Agent 架构，指出拆分的收益必须超过规划和通信的开销。">
+<title>CS2680 第 5 讲：多 Agent 的架构、协调与通信 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>CS2680 第 5 讲：多 Agent 的架构、协调与通信</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-11-24</span>
+          <h1>CS2680 第 5 讲：多 Agent 的架构、协调与通信</h1>
+          
+          <div class="page-meta"><span class="meta-item">CS2680 · Harvard</span><span class="meta-item">2026-11-24</span><a class="meta-link" href="https://cs2680.com/slides/5_agent_design_2.pdf" target="_blank" rel="noopener noreferrer">课程讲义 5 ↗</a><span class="chip">Agent</span><span class="chip">多 Agent</span><span class="chip">课程</span></div>
+        </header>
+        <p class="summary">这一讲用控制图、任务图、通信图三张图拆解八种多 Agent 架构，指出拆分的收益必须超过规划和通信的开销。</p>
+        <h2 id="这是什么">这是什么</h2>
+<p>这是哈佛 CS2680（Modern AI Systems: Agents and System Optimizations）2026 秋季第 5 讲的讲义，主题是 Agent 设计的第二部分：多 Agent 架构、协调与通信。它承接上一讲的单 Agent 循环，讨论什么时候该把工作拆给多个 Agent，以及拆的时候要付出什么代价。</p>
+<h2 id="讲了什么">讲了什么</h2>
+<p>这一讲的核心是三张图：控制图说谁协调，任务图说工作怎么拆，通信图说信息怎么交换，任何一种多 Agent 架构都是这三张图的一种组合。讲义列了八种拓扑：supervisor–worker、层级、pipeline 与 DAG、黑板、委员会与辩论、市场与拍卖、swarm、动态拓扑，并指出真实系统多半是混合体。拆解任务要把目标、输出 schema、完成测试、预算和依赖写清楚，粒度上也有权衡：拆得太细，调度和通信的开销会超过并行省下的时间。通信分拓扑、介质、通道、格式四个维度，原则是内容用自然语言，协调用结构化协议，让运行时不必问 LLM 这条消息是什么意思。</p>
+<h2 id="关键点">关键点</h2>
+<p>第一，先问要不要多 Agent。单个 Agent 够用时，多 Agent 往往只增加开销和复杂度；密集的网状通信会推高上下文压力，却不一定带来更多有用信息。第二，委派必须有终止条件。没有 spawn 上限、预算、深度限制和终止条件，递归委派就会无限膨胀；拆解常见的失败是重叠、缺口、隐藏依赖、输出无法合并、局部都对但整体自相矛盾、还有一个慢的拖住全部。第三，聚合节点就是信息丢失点。supervisor 要重读每个结果，它的上下文涨得最快；层级结构里每跨一层边界，都要回答一次多少上下文该传过去。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>这一讲最值得 MetaInfer 借鉴的是通信要能被运行时路由，而不是靠 LLM 读懂。MetaInfer 的派发已经有 envelope 和 dispatch-once，消息带类型和状态，运行时才能不经过 LLM 做路由、重试和停止，这和讲义说的结构化控制字段是同一件事。讲义对市场与拍卖的批评也值得注意：出价是自报的，Agent 可以靠夸大能力中标，而 MetaInfer 要求 claim 是可校验的原子谓词并带证据指针，正好堵住这个口子。粒度那一条可以对照我们的 DAG：节点太碎时，封存、commit 和 worktree 的固定成本会超过并行收益，也许 orchestrator 该给子节点数设一个下限。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="2026-11-23.html"><small>上一篇</small><span>CS2680 第 4 讲：Agent 的工具设计与上下文管理</span></a>
+      <a class="pager next" href="2026-11-25.html"><small>下一篇</small><span>CS2680 第 6 讲：Agent 的记忆与可靠性</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#讲了什么">讲了什么</a><a href="#关键点">关键点</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

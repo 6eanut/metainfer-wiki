@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="Anthropic 把 Claude 的 Artifact 装成 Mac 和 Windows 应用，背后是 Artifact 从可分享的工作产物变成用户日常依赖的常驻工具。">
+<title>Install as app：Artifact 从一次性的产物变成常驻应用 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>Install as app：Artifact 从一次性的产物变成常驻应用</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-11-26</span>
+          <h1>Install as app：Artifact 从一次性的产物变成常驻应用</h1>
+          
+          <div class="page-meta"><span class="meta-item">Anthropic</span><span class="meta-item">2026-11-26</span><span class="chip">Anthropic</span><span class="chip">Artifact</span><span class="chip">产品</span></div>
+        </header>
+        <p class="summary">Anthropic 把 Claude 的 Artifact 装成 Mac 和 Windows 应用，背后是 Artifact 从可分享的工作产物变成用户日常依赖的常驻工具。</p>
+        <h2 id="这是什么">这是什么</h2>
+<p>Anthropic 在官网首页发了一篇文章，介绍 Install as app 这个功能：把 Artifact 装成 Mac 和 Windows 上的应用，之后像打开普通软件一样打开它。文章介绍的就是 Turn Artifacts into Mac and Windows Apps 这件事，配套的 Artifact 介绍和用法在官网上都有材料。这件事当时在推特上有九百多万次查看。</p>
+<h2 id="讲了什么">讲了什么</h2>
+<p>Artifact 最初被设计成可以共享的工作产物，比如图标和网页，是用户和 AI 对话之后拿去跟别人汇报的东西。我自己的理解是，随着用户把日常工作流交给 AI 做成工具，Artifact 的角色变了：它不再是做完一次就分享出去的产物，而是用户每天都要用的常驻工具。既然用户已经开始依赖这些工具完成日常任务，它们就应该能像普通软件一样独立打开，这就是 Install as app 的动机。</p>
+<h2 id="关键点">关键点</h2>
+<p>Artifact 的产品形态是一步步变过来的。更早的 AI 只是网页里的对话；后来各家厂商在 web 后端给每个用户配一个 sandbox，在里面跑真实的 Python 进程，去做那些不需要大模型推理的确定性计算；再往后，sandbox 里的中间产物被直接送到前端做内嵌预览，用户不用下载就能看到生成的网页和 PPT。真正的转折是用户开始把「找论文、读论文、写文档、发布」这类固定的工作流交给 AI 做成工具，而工具本身就是 Artifact。影响落在软件生产模式上：过去是多个用户共用一款软件，人去适应统一的交互方式和业务逻辑；现在软件按每个人的实际工作流生成，每个人可以有自己的专属应用。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>这篇分享最值得 MetaInfer 借鉴的是「产物会从一次性交付变成常驻工具」这一步。MetaInfer 的节点报告和 L0 branch 的 BranchReport 现在都是一次性的结果说明，也许可以让 worker 把反复出现的实验流程直接写成节点 worktree 里的脚本，后面的节点复用它，而不是每次都让 LLM 重新推一遍，再用假设台账记下哪些产物被反复用到。前提是这些产物必须和节点的 commit 绑定，否则 DAG 回放时会出现「工具已经改过、结果却对不上」的情况。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="2026-11-25.html"><small>上一篇</small><span>CS2680 第 6 讲：Agent 的记忆与可靠性</span></a>
+      <a class="pager next" href="2026-11-27.html"><small>下一篇</small><span>CS2680 第 7 讲：怎么评测一个 Agent</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#讲了什么">讲了什么</a><a href="#关键点">关键点</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

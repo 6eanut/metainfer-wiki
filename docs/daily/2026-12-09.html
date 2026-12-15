@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="MeMo 把新知识用监督微调训进一个小的记忆模型，大模型参数不动、推理时像调用 RAG 一样向它提问，在三个知识密集 benchmark 上优于检索基线，且对检索噪声不敏感。">
+<title>MeMo：把新知识训进一个小的记忆模型 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>MeMo：把新知识训进一个小的记忆模型</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-12-09</span>
+          <h1>MeMo：把新知识训进一个小的记忆模型</h1>
+          <p class="en-title">MeMo: Memory as a Model</p>
+          <div class="page-meta"><span class="meta-item">arXiv 2026</span><span class="meta-item">2026-12-09</span><a class="meta-link" href="https://arxiv.org/abs/2605.15156" target="_blank" rel="noopener noreferrer">arXiv 2605.15156 ↗</a><span class="chip">记忆</span><span class="chip">知识更新</span><span class="chip">论文</span></div>
+        </header>
+        <p class="summary">MeMo 把新知识用监督微调训进一个小的记忆模型，大模型参数不动、推理时像调用 RAG 一样向它提问，在三个知识密集 benchmark 上优于检索基线，且对检索噪声不敏感。</p>
+        <h2 id="背景">背景</h2>
+<p>大模型预训练完之后参数就冻结了，世界在变，它知道的知识会越来越旧，而很多应用需要及时的信息或者某个专业领域的信息。所以有一个很基础的问题：怎么让一个已经训练好的大模型持续获得新知识。</p>
+<h2 id="问题">问题</h2>
+<p>重新训练是最直接的办法，但在现在的规模下贵到做不了。不重训，就只能把知识放进输入里，可这样知识并没有真的进到模型里，只是每次用的时候临时读一遍。公司内部刚写的文档、领域里刚出的论文，参数里都没有。</p>
+<h2 id="现有方法怎么解决">现有方法怎么解决</h2>
+<p>现有做法主要分两类。第一类是上下文学习，参数不动，改输入：RAG 先检索相关片段再塞进 prompt，few-shot prompting 给几组问答示例让模型照着答。第二类是参数学习，也就是继续预训练或监督微调，把新语料直接训进参数。论文还列了第三类，把知识压成 soft tokens 之类的 latent memory。</p>
+<h2 id="现有方法的不足">现有方法的不足</h2>
+<p>这几类各有代价。上下文学习受上下文窗口限制，成本随知识库变大而上涨，对检索噪声敏感，信息分散在多篇文档里时很难综合。参数学习成本高，会灾难性遗忘，闭源模型没法微调，而且往往只是记住了训练分布，碰到没见过的问法就吃力。latent memory 则和产生它的模型绑死，换个模型就用不了。</p>
+<h2 id="论文的方法">论文的方法</h2>
+<p>MeMo 的想法是把两类的优点合起来：把新知识真的训进参数，但训的不是大模型，而是一个小的记忆模型。训练时，一个 generator model 把目标语料蒸馏成一份问答数据集，分五步：抽取事实、合并重复信息、验证并改写、把实体单独做成问题、跨文档综合；记忆模型用这份数据做监督微调，训练和推理都看不到原文，所以只能把知识记进参数。推理时，大模型（论文里叫 executive model）参数不动，像调用 RAG 一样向记忆模型提问，协议分三段：先把问题拆成原子子问题，再一轮轮追问把候选实体缩小到一个，最后针对这个实体追问支撑事实并综合答案。大模型在这里完全是黑盒，不需要权重和 logits，检索成本不随语料变大。</p>
+<h2 id="实验与结果">实验与结果</h2>
+<p>实验在 BrowseComp-Plus、NarrativeQA、MuSiQue 三个知识密集 benchmark 上做，对照是 BM25、NV-Embed-V2、HippoRAG2 和 Cartridges 这类检索基线。MeMo 在最难的 NarrativeQA 上明显高于所有基线，在 BrowseComp-Plus 上略低于 HippoRAG2，整体上优于检索基线。往语料里加入与证据文档等量的干扰文档后，两个检索基线都掉了 6.22 个百分点，MeMo 反而略有上升，说明它对检索噪声不敏感；代价是每个新语料都要先付一次训练成本，而且记忆模型的容量是固定的。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>最值得 MetaInfer 借鉴的是把知识和推理拆成两个部件：会推理的模型不动，只把新知识放进一个可替换、可查询的部件里。MetaInfer 现在把历史压成 BranchReport 和 12 KB 的专家上下文，本质上还是上下文学习；MeMo 的接口形状提示可以再走一步，让专家用少量定向子问题去查询一个固定大小的记忆体，而不是把报告整段塞进上下文，这样上下文预算不随 DAG 规模增长。风险也写在这篇论文里：记忆模型的回答没有出处，论文自己说它可能让信息来源变得不可追溯，这和 MetaInfer 要求 claim 带证据指针直接冲突，所以哪怕引入这类部件，每条回答也必须能回指到 commit 或节点报告。前提是 MetaInfer 目前没有训练部件，这里能借鉴的只是接口形状。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="2026-12-08.html"><small>上一篇</small><span>Uni3Sim：把大模型推理拆成 Compute、Interconnect、Memory 三层来仿真</span></a>
+      <a class="pager next" href="2026-12-10.html"><small>下一篇</small><span>OWASP Agentic AI Top 10：把 Agent 的自主性当成攻击面来治理</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法怎么解决">现有方法怎么解决</a><a href="#现有方法的不足">现有方法的不足</a><a href="#论文的方法">论文的方法</a><a href="#实验与结果">实验与结果</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

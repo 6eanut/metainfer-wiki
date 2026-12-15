@@ -1,0 +1,6 @@
+# 本地参考资料（论文 PDF、附件、MetaInfer 仓库副本），不进版本库
+reference/
+
+node_modules/
+output/
+.DS_Store

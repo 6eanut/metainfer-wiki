@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="两个插件案例加上四种多 Agent 放大方式，说明同一个模型换一套指令就能改变工作流，也说明不确定性是 Software 3.0 的主线。">
+<title>CS2680 第 3 讲：用多 Agent 放大，以及 Software 3.0 的不确定性 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>CS2680 第 3 讲：用多 Agent 放大，以及 Software 3.0 的不确定性</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-11-20</span>
+          <h1>CS2680 第 3 讲：用多 Agent 放大，以及 Software 3.0 的不确定性</h1>
+          
+          <div class="page-meta"><span class="meta-item">CS2680 · Harvard</span><span class="meta-item">2026-11-20</span><a class="meta-link" href="https://cs2680.com/slides/3_agent_use_2.pdf" target="_blank" rel="noopener noreferrer">课程讲义 3 ↗</a><span class="chip">Agent</span><span class="chip">多智能体</span><span class="chip">课程</span></div>
+        </header>
+        <p class="summary">两个插件案例加上四种多 Agent 放大方式，说明同一个模型换一套指令就能改变工作流，也说明不确定性是 Software 3.0 的主线。</p>
+        <h2 id="这是什么">这是什么</h2>
+<p>这是 CS2680 的第三讲，Agent from a User's Perspective II: Multi-agent and Best Practice。讲义先用 Superpowers 和 Caveman 两个插件做案例，再讲怎么用多个 Agent 放大产出，最后把话题抬到 Programming 3.0，并用 OpenAI 2026 年的两份使用报告做佐证。</p>
+<h2 id="讲了什么">讲了什么</h2>
+<p>这一讲的主线是：同一个模型、同一套工具，只换指令，工作流就完全不同。Superpowers 把「拿到需求直接开写」换成九个串联的小 skill：先澄清问题并拿到设计确认，再拆成具体任务，在独立 worktree 里按测试驱动实现，然后做代码审查和完成前的验证。每个 skill 可以声明审批门和下一个 skill；光装上不够，agent 不会主动去看，所以用 SessionStart hook 把入口 skill 注入上下文，并且在 clear 和 compaction 之后重新注入。Caveman 走的是另一个方向，双向压缩 token：skill 让模型写得更短，本地 proxy 让模型读到的日志、diff、JSON 按类型压缩并保留取回原文的句柄。多 Agent 部分给了三条轴：并行 agent 买的是 wall-clock，subagent 买的是吞吐和专注，长跑 agent 买的是范围。</p>
+<h2 id="关键点">关键点</h2>
+<p>最值得记住的是三点。装上不等于会用，可用性需要 hook 这种确定性时机来保证。并行不是免费的：手工并行到二十个 session 就需要「一个自己的克隆」，因为计划在你脑子里、session 之间互相看不见、分支要你自己合并、整个过程没有记录可以重跑。可验证的终态是关键：/goal 的条件必须可测，lint 零错误可以，「重构代码」不行，evaluator 每轮复查条件，不成立就把 Agent 送回去继续。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>最值得借鉴的是讲义里那个 16 个 Agent 两周写出 C 编译器的例子：协调靠容器、Git 和文本文件，没有 manager agent，这就是 MetaInfer 节点等于 worktree 加 commit、DAG 只是指向 commit 的索引的同一个设计。讲义同时说了它没做好的地方：合并冲突频繁，而且所有 agent 撞上同一个内核失败之后并行就不再带来收益，这提示我们在 L2 chief 的例外仲裁和 curator 去重之外，也许还需要一个共同瓶颈检测，多个节点因为同一原因失败时把并行度降下来。Caveman 的「压缩但保留取回句柄」对应 MetaInfer 的证据指针和 L0 branch 压缩：摘要压到 12 KB 以内仍必须能取回原文，否则报告没法核验。风险在 /goal 这一条上，节点完成信号必须是一个可检查的谓词，而不是 worker 自己声称做完了。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="2026-11-19.html"><small>上一篇</small><span>CS2680 第 2 讲：Claude Code 怎么把无状态的 LLM 变成 Agent</span></a>
+      <a class="pager next" href="2026-11-23.html"><small>下一篇</small><span>CS2680 第 4 讲：Agent 的工具设计与上下文管理</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#讲了什么">讲了什么</a><a href="#关键点">关键点</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="把工具目录确定性地编译成只跟踪字段可用性的 PDDL 模型，由经典规划器排调用顺序，LLM 负责解析目标、选参数和验收结果，四个 benchmark 上比普通工具调用 Agent 最多高 28.9 分。">
+<title>CGAP：先编出工具依赖，再让 LLM 填参数 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link active" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">论文分享</a><span>/</span><strong>CGAP：先编出工具依赖，再让 LLM 填参数</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 论文分享</a>
+        <header class="page-header">
+          <span class="eyebrow">PAPER READING · 09 / 16</span>
+          <h1>CGAP：先编出工具依赖，再让 LLM 填参数</h1>
+          <p class="en-title">Capability-Grounded Agentic Planning</p>
+          <div class="page-meta"><span class="meta-item">arXiv 2026</span><span class="meta-item">2026-11-09</span><a class="meta-link" href="https://arxiv.org/abs/2610.41040" target="_blank" rel="noopener noreferrer">arXiv 2610.41040 ↗</a><span class="chip">工具调用</span><span class="chip">规划</span><span class="chip">论文</span></div>
+        </header>
+        <p class="summary">把工具目录确定性地编译成只跟踪字段可用性的 PDDL 模型，由经典规划器排调用顺序，LLM 负责解析目标、选参数和验收结果，四个 benchmark 上比普通工具调用 Agent 最多高 28.9 分。</p>
+        <h2 id="背景">背景</h2>
+<p>LLM Agent 靠工具和其他 Agent 完成请求，模型既要把请求读懂，又要排出能执行的计划。哪怕很简单的请求也要几次互相依赖的调用。论文的例子是「巴黎和尼斯下周一、以及尼斯下周二的天气」：有查城市经纬度、解析日期、查预报三个工具时，它需要七次调用。工具之间并不孤立，存在输入输出依赖和状态依赖：调 forecast 之前必须先通过 lookup_city 拿到经纬度，通过 resolve_date 拿到日期。</p>
+<h2 id="问题">问题</h2>
+<p>现状是 LLM 靠反复试错挑调用，没有保证能执行的计划。ReAct 式一次选一个调用，HuggingGPT、ReWOO、LLMCompiler 先写分解再执行。两类做法都让 LLM 同时负责理解请求和做规划，没有任何东西保证某个调用执行时它的输入已经在手。LLM 在形式化规划上有已知的短板，自我纠正也可能失效。模型越小越便宜，这个问题越明显。</p>
+<h2 id="现有方法怎么解决">现有方法怎么解决</h2>
+<p>在此之外还有混合做法：LLM+P 让 LLM 把问题翻译成 PDDL 交给经典规划器，LLM-Modulo 让 LLM 提方案、外部 critic 挑错。这类做法从形式化描述的动作或 LLM 写下的动作出发，计划对不对取决于那个模型。还有一类把工具依赖建成图：TaskBench、ToolNet 显式建图，NaviAgent、GRAFT 再加上执行反馈或学出来的依赖。</p>
+<h2 id="现有方法的不足">现有方法的不足</h2>
+<p>这两类都不太合用。工具的输入输出在调用返回之前根本不知道，也不是符号模型能枚举的有限集合，所以「先有一个形式化动作模型」走不通；图方法则要求依赖关系现成。真正缺的是两件事：调用顺序的合法性没人检查，调用结果是否满足请求也没人检查。</p>
+<h2 id="论文的方法">论文的方法</h2>
+<p>CGAP 的出发点是：依赖关系是确定的，就交给符号规划。工具目录被确定性地编译成 PDDL 模型：必需输入做前置条件，输出做效果，状态依赖另由应用提供领域规则。因为工具返回什么事先不知道，模型是抽象的：只记录经纬度有值可用，不记录哪个城市。LLM 只把请求解析成每个结果一个目标，规划器搜出最短的抽象计划。执行时 LLM 每次挑下一个调用，每个参数必须引用来源；缺输入可以补提支持性调用，但要过合法性校验。调用前运行时检查前置条件、来源和授权，调用后由 verifier 判断结果是否交付。于是每次执行都对应一个合法的抽象计划。</p>
+<h2 id="实验与结果">实验与结果</h2>
+<p>实验在 ToolSandbox、ComplexFuncBench、BFCL multi-turn 和 τ²-bench retail 上做，用 gpt-oss-20b、Qwen3-32B 和 GPT-5 mini 对比普通工具调用 Agent。CGAP 在全部 15 个模型与指标的组合上都超过后者，ToolSandbox 上最多高 28.9 分，GPT-5 mini 上涨幅最小。消融说明收益主要来自确定性规划器：换成 LLM 规划会明显掉分，只做依赖图的确定性规划器基本保得住，只在有删除效果的状态依赖场景上落后；来源约束和 verifier 也各自贡献一部分。代价是 token 开销变大。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>最值得借鉴的是把确定的依赖关系交给确定性算法，LLM 只做语义理解。MetaInfer 的派发也有确定的依赖：前驱节点是否已封存、GPU 租约是否签发、预算还剩多少，都能在 Host 里写成前置条件。可以在 dispatch 的包络校验里加一层前置条件判定，让「为什么没启动」从 causeId 链变成可证明的结论；它要求每个参数引用来源，也和意图的 basis、claim 的证据指针一致。风险在抽象：计划只知道经纬度可用而不知道是哪个城市，实体差异全靠执行阶段补，补出来的调用也要过确定性校验。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="08-wikiskill.html"><small>上一篇</small><span>WikiSkill：把 Agent 的经验编译成一份持续累积的知识库</span></a>
+      <a class="pager next" href="10-evoteam.html"><small>下一篇</small><span>EvoTeam：让多智能体团队的协作经验按适用范围分装</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法怎么解决">现有方法怎么解决</a><a href="#现有方法的不足">现有方法的不足</a><a href="#论文的方法">论文的方法</a><a href="#实验与结果">实验与结果</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

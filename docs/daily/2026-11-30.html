@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="把 Agent 的成本拆成六个可分别下手的因子，指出每项节省都有反成本，再讲完成时间由关键路径决定，以及单体、模块化、microkernel 三种 harness 架构。">
+<title>CS2680 第 8 讲：Agent 的成本、延迟与 harness 架构 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>CS2680 第 8 讲：Agent 的成本、延迟与 harness 架构</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-11-30</span>
+          <h1>CS2680 第 8 讲：Agent 的成本、延迟与 harness 架构</h1>
+          
+          <div class="page-meta"><span class="meta-item">CS2680 · Harvard</span><span class="meta-item">2026-11-30</span><a class="meta-link" href="https://cs2680.com/slides/8_agent_design_5.pdf" target="_blank" rel="noopener noreferrer">课程讲义 8 ↗</a><span class="chip">课程</span><span class="chip">Agent</span><span class="chip">成本</span></div>
+        </header>
+        <p class="summary">把 Agent 的成本拆成六个可分别下手的因子，指出每项节省都有反成本，再讲完成时间由关键路径决定，以及单体、模块化、microkernel 三种 harness 架构。</p>
+        <h2 id="这是什么">这是什么</h2>
+<p>这是哈佛 CS2680（Modern AI Systems，2026 秋季）第 8 讲的讲义，分成两部分：前半讲怎么让 Agent 更省钱、更快，后半讲 Agent 的三种 harness 架构。成本部分用的是选课学生自己 Claude Code 的作业日志，所以结论带着实测数据。</p>
+<h2 id="讲了什么">讲了什么</h2>
+<p>讲义把 Agent 的成本拆成一个乘式：用户数、每人 session 数、每个 session 的轮数、每轮步数、每步 token 数、每 token 单价。前四项由 Agent 的轨迹决定，最后一项由单价决定，于是每一项都对应一组降本手段：减少轮数靠前置规划和交付前自检，减少步数靠批量调用和复用计划，减少每步 token 靠压缩 context、约束输出和 subagent 隔离，降低单价靠 prefix cache、batch 和模型路由。延迟部分的主线是完成时间由关键路径决定，不是每一步耗时之和，所以并行、异步和投机执行能省时间，但便宜不等于快。架构部分讲责任怎么从 Agent 里搬出去：单体 harness、模块化 harness、agent microkernel。</p>
+<h2 id="关键点">关键点</h2>
+<p>最值得记住的是「留在 context 里的 token，后面每一步都要再付一次钱」。日志里主 agent 每步的 context 中位数是 208K 到 301K，p90 到 600K 至 700K，而 subagent 的中位数只有约 80K；97.6% 的 token 是 cache read，单价上 cache 读、输入、输出大约是 1 比 10 比 50。</p>
+<p>第二点是每项节省都有反成本：压缩掉的文件会被重读，摘要还会破坏 cache；便宜模型的一个错误计划会带来更多步数；每个 subagent 都要重读共享的文件和指令。所以净节省等于毛节省减去反成本，两者要在同一批任务上量。</p>
+<p>第三点是先问这一步需不需要 LLM：步骤固定就写脚本，输入格式固定就用规则解析，只需要窄标签或分数就训练小分类器。剩下的交给预算：给每个任务设美元、调用次数、工具时间和重试次数的上限，停滞就带着摘要停下来。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>这篇讲义最值得 MetaInfer 借鉴的是把「省 token」当成一个带反成本的工程量，而不是单纯的优化项。讲义里 subagent 每步的 context 中位数只有主 agent 的三分之一上下，这正好支持 MetaInfer 让 L0 branch 把子树压成 12 KB 的 BranchReport、再由 L1 lead 物化后继节点的做法；压缩的反成本是重读，证据指针可以把它变成按需取回。预算上限那一页可以直接用来标定 <code>host/auto.js</code> 的预算和熔断阈值：按成功任务的 p95 的两倍设限、停滞就暂停，而不是拍一个固定数。架构部分则说明了事件日志和 causeId 为什么必要：microkernel 换来了隔离和共享，代价是端到端更难调试，没有可回放的记录就只能靠猜。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="2026-11-27.html"><small>上一篇</small><span>CS2680 第 7 讲：怎么评测一个 Agent</span></a>
+      <a class="pager next" href="2026-12-01.html"><small>下一篇</small><span>NightWatch：让 GUI Agent 在推理的同时持续盯着屏幕</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#讲了什么">讲了什么</a><a href="#关键点">关键点</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

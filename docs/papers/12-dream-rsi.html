@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="Dream-RSI 把累积下来的 discovery 树当成回放模拟器，在里面低成本地评估和改写探索策略，再部署回线上继续探索，在四个领域的九个任务上质量有竞争力、发现效率更高。">
+<title>Dream-RSI：把跑完的探索历史当模拟器，在里面「做梦」改探索策略 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link active" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">论文分享</a><span>/</span><strong>Dream-RSI：把跑完的探索历史当模拟器，在里面「做梦」改探索策略</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 论文分享</a>
+        <header class="page-header">
+          <span class="eyebrow">PAPER READING · 12 / 16</span>
+          <h1>Dream-RSI：把跑完的探索历史当模拟器，在里面「做梦」改探索策略</h1>
+          <p class="en-title">Dream-RSI: Recursive Self-Improvement through Evolving Worlds</p>
+          <div class="page-meta"><span class="meta-item">arXiv 2026</span><a class="meta-link" href="https://arxiv.org/abs/2609.14858" target="_blank" rel="noopener noreferrer">arXiv 2609.14858 ↗</a><span class="chip">递归自我改进</span><span class="chip">探索策略</span><span class="chip">论文</span></div>
+        </header>
+        <p class="summary">Dream-RSI 把累积下来的 discovery 树当成回放模拟器，在里面低成本地评估和改写探索策略，再部署回线上继续探索，在四个领域的九个任务上质量有竞争力、发现效率更高。</p>
+        <h2 id="背景">背景</h2>
+<p>这篇工作针对的是 Agent 驱动的「发现」类任务，比如算法设计、GPU kernel 优化和 agent harness 优化。运转方式是一个循环：Agent 提出候选解，跑评测打分，把结果带回下一轮，一次探索往往要几千个「提出、评测」周期。中间有一个探索策略决定哪些分支继续深挖、开多少并行、什么时候停，它的好坏直接决定算力花得值不值。</p>
+<h2 id="问题">问题</h2>
+<p>现有系统的探索策略基本都是人写好就固定的，搜索空间变大以后就不适配，会反复在没产出的方向上花算力。想在线优化策略有两个难处：一是反馈又慢又贵，评估一个策略要看它跑完很多轮之后的整体效果；二是策略空间很大，要试很多个才有比较。也就是说，改策略这件事本身缺少便宜的信号。</p>
+<h2 id="现有方法怎么解决">现有方法怎么解决</h2>
+<p>现有做法分两路。一路是固定策略的发现系统，AlphaEvolve、OpenEvolve、ShinkaEvolve、PACEvolve、MLEvolve 都属于这一类，探索方式由人设计，整个过程不变。另一路开始把历史经验用起来：把过去的尝试总结成文字塞进 prompt 当指导，或者拿来微调；EvoX 这类工作直接优化搜索策略本身，但仍然要靠在线长跑来拿反馈。</p>
+<h2 id="现有方法的不足">现有方法的不足</h2>
+<p>把历史当文字读，回答不了「换一种探索方式会怎样」。论文自己做了对照：在 ConvDiv 上把历史抽象成方向性的指导写进 prompt，固定策略和 Dream-RSI 两边的最终性能都下降了，说明这种语义层面的指导反而限制了探索。而在线优化策略每改一版都要真跑一整轮，成本高到闭环跑不起来。</p>
+<h2 id="论文的方法">论文的方法</h2>
+<p>Dream-RSI 的关键观察是，一次跑完的发现过程本身就是一棵记录完整的树，每个节点是一次尝试连同它的评测结果，所以历史可以直接当回放模拟器用。系统先用当前策略在线探索，把 discovery 树存下来；离线阶段由一个 policy-development agent 改写探索策略的代码，每改一版就在所有历史树上回放。策略在这里只做选择：走哪些分支、什么顺序、多少并行、何时停，而结果早已存在记录里，所以评估一个新策略只需要读记录，不用重跑 Agent 和评测。评分同时看质量、调用次数和并行度，最高分的那一版部署到下一轮在线探索，新产生的树又进模拟器池。底座模型、评测器和执行接口全程不动，改的只有策略代码。</p>
+<h2 id="实验与结果">实验与结果</h2>
+<p>实验覆盖 GPU kernel 优化、Lasso、harness 优化和数学优化四个领域共九个任务，主要对照是 Recursive Fixed Exploration，也就是 Agent、评测器和初始策略都相同、只把策略固定住的那一版。Dream-RSI 在多数任务上质量持平或更高，同时效率更高：GPU kernel 上用更少的 generation 达到同等或更高的性能，Lasso 上运行时间和 discovery-agent 调用都下降，harness 优化上 Terminal-Bench 2.1 的分数到 0.8090，高于 Claude Code 和 Meta-Harness；数学优化上只是有竞争力，Circle Packing 与最强结果持平。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>这篇论文最值得借鉴的是，历史不只是上下文，还可以当成可回放的模拟器。MetaInfer 的事件永久保留、每个事件带 causeId、节点完成即 commit，就是回放需要的记录；可以在 DAG 回放之上加一个离线评估层，对派发策略或 curator 的提名规则做候选改写，在已有 DAG 上重放比较，再决定要不要上线，而不用真的开几十个并发专家去试。前提是回放只能评估树里已经出现过的结果，覆盖不够时结论会偏保守：论文里只用当前一轮历史就比用全部历史差，1.59 对 1.90。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="11-evotool.html"><small>上一篇</small><span>EvoTool：把工具调用拆成四个模块，只改出错的那一个</span></a>
+      <a class="pager next" href="13-justgoal.html"><small>下一篇</small><span>JustGoal：只给一个目标，AI 基线就超过了专家 kernel</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法怎么解决">现有方法怎么解决</a><a href="#现有方法的不足">现有方法的不足</a><a href="#论文的方法">论文的方法</a><a href="#实验与结果">实验与结果</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

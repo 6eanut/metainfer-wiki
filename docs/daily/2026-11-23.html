@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="这一讲把 Agent 拆成模型、循环、工具和上下文，指出工具设计就是上下文设计，并给出管理上下文窗口的四类手段。">
+<title>CS2680 第 4 讲：Agent 的工具设计与上下文管理 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>CS2680 第 4 讲：Agent 的工具设计与上下文管理</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-11-23</span>
+          <h1>CS2680 第 4 讲：Agent 的工具设计与上下文管理</h1>
+          
+          <div class="page-meta"><span class="meta-item">CS2680 · Harvard</span><span class="meta-item">2026-11-23</span><a class="meta-link" href="https://cs2680.com/slides/4_agent_design_1.pdf" target="_blank" rel="noopener noreferrer">课程讲义 4 ↗</a><span class="chip">Agent</span><span class="chip">上下文</span><span class="chip">课程</span></div>
+        </header>
+        <p class="summary">这一讲把 Agent 拆成模型、循环、工具和上下文，指出工具设计就是上下文设计，并给出管理上下文窗口的四类手段。</p>
+        <h2 id="这是什么">这是什么</h2>
+<p>这是哈佛 CS2680（Modern AI Systems: Agents and System Optimizations）2026 秋季第 4 讲的讲义，主题是 Agent 设计的第一部分：上下文管理与工具设计。讲义从 ReAct 循环讲起：模型先想，再发出一个结构化的工具调用，环境返回事实，如此反复，直到观察结果回答了问题或者停止规则生效。它把 Agent 拆成三个部件——模型与循环、工具与护栏、上下文与记忆，并强调三者共用一个上下文窗口，必须一起设计。</p>
+<h2 id="讲了什么">讲了什么</h2>
+<p>这一讲的核心是：模型决定能力上限，harness 决定实际表现，而 harness 里最容易被低估的两件事是工具怎么定义、上下文里放什么。工具部分按找代码、改代码、执行三类展开：找代码有 grep 与 glob、语义索引、stack trace 之类的外部信号、语言服务器；改代码有整文件重写、unified diff、search and replace、AST 结构化编辑，各自的代价不同。上下文部分从 prompt engineering 过渡到 context engineering，指出上下文窗口是有限资源：每一步都要把整个窗口重发一遍，窗口越满，注意力越容易漏掉中间的内容。管理窗口的手段分成准入、卸载、变换、压缩四类，越往右越有损、越不可逆。</p>
+<h2 id="关键点">关键点</h2>
+<p>第一，工具设计就是上下文设计。工具应该少而正交，输出要便宜，报错要带上修法，尽量幂等；把原始 DOM 直接塞进上下文是 48,000 token，只留价格和标题就变成 900 token，答案不变。第二，很多看起来是模型不行的失败，其实是上下文和控制循环的失败。讲义举的例子是同一个模型只换 harness，压缩旧的工具输出、保留最近的观察、检测重复和卡住并介入，SWE-bench Verified 从 43/169 提到 72/169，SWE-bench Pro 从 31/316 提到 72/316。第三，压缩是最后手段。滚动摘要会丢细节，所以要留出输出的余量，保住 system prefix，压缩之后把关键事实重新注入。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>这一讲最值得 MetaInfer 借鉴的是上下文手段要分层，能无损就不要有损。MetaInfer 的专家上下文有 12 KB 预算，payload 的构造本身就是准入和变换的工作，可以把「只取需要的字段」和「同一对象只留最新状态」写成构造规则，把 LLM 压缩留给 L0 branch 的 BranchReport。前提是压缩不能吃掉假设台账：讲义提醒压缩后要重新注入关键事实，对应到我们就是 ledger 里的假设和证据指针要留在压缩之外，否则上层专家会拿着被压掉的依据做判断。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="2026-11-20.html"><small>上一篇</small><span>CS2680 第 3 讲：用多 Agent 放大，以及 Software 3.0 的不确定性</span></a>
+      <a class="pager next" href="2026-11-24.html"><small>下一篇</small><span>CS2680 第 5 讲：多 Agent 的架构、协调与通信</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#讲了什么">讲了什么</a><a href="#关键点">关键点</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

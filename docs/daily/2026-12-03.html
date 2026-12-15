@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="分析 290 份 Agent 误用文件系统的公开报告后，指出用户和 Agent 都看不清命令的文件系统效果、也管不住它；YoloFS 把控制下沉到文件系统，让 Agent 在 11 个带隐藏副作用的任务里自己回退 8 个，并在 112 个日常任务上把用户交互降到 0.4 次。">
+<title>YoloFS：把文件系统的信息和控制权从 Agent 手里拿回来 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>YoloFS：把文件系统的信息和控制权从 Agent 手里拿回来</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-12-03</span>
+          <h1>YoloFS：把文件系统的信息和控制权从 Agent 手里拿回来</h1>
+          <p class="en-title">Don't Let AI Agents YOLO Your Files: Information and Control in Agent-Native Filesystems</p>
+          <div class="page-meta"><span class="meta-item">SOSP 2026</span><span class="meta-item">2026-12-03</span><a class="meta-link" href="https://arxiv.org/abs/2604.13536" target="_blank" rel="noopener noreferrer">arXiv 2604.13536 ↗</a><span class="chip">Agent 安全</span><span class="chip">文件系统</span><span class="chip">论文</span></div>
+        </header>
+        <p class="summary">分析 290 份 Agent 误用文件系统的公开报告后，指出用户和 Agent 都看不清命令的文件系统效果、也管不住它；YoloFS 把控制下沉到文件系统，让 Agent 在 11 个带隐藏副作用的任务里自己回退 8 个，并在 112 个日常任务上把用户交互降到 0.4 次。</p>
+        <h2 id="背景">背景</h2>
+<p>AI coding agent（Claude Code、Codex、Cursor 这一类）在用户本机上干活，用的是用户自己的权限。harness 给模型两类访问文件系统的工具：内建的读、写、搜索工具由 harness 自己实现，可以拦截；另一类是 shell，模型可以执行任意命令。执行前 harness 可能弹窗请用户批准，一次会话往往循环几百轮。</p>
+<h2 id="问题">问题</h2>
+<p>用户和 agent 都看不清一条命令对文件系统到底做了什么，也管不住它。作者分析了 290 份公开报告：写坏占 44%，删除占 39%，密钥泄露占 17%，42% 的损害发生在项目目录之外。事后 68% 的情况 agent 毫无察觉，40% 的损害无法恢复。例如装 MCP server 时，agent 先把配置文件写坏，接着又删掉它，所有 server 配置和 token 一起没了。</p>
+<h2 id="现有方法怎么解决">现有方法怎么解决</h2>
+<p>harness 的护栏大致是三类：内建工具上的路径策略、shell 命令字符串上的过滤规则、sandbox。策略只管 harness 自己实现的工具；过滤规则用模式去匹配命令字符串，Claude Code 默认带约 150 条规则，Codex 带 120 条；sandbox 限制命令能碰到哪些文件，Claude Code、Codex、Gemini 各用 Bubblewrap、Landlock、Docker。</p>
+<h2 id="现有方法的不足">现有方法的不足</h2>
+<p>三类护栏卡在同一处：它们看的是命令，不是命令造成的效果。shell 不受内建工具策略约束，读被拒就用 cat，写被拒就用重定向，删被拒就用 rm；而删文件有无数种写法，rm、find -delete、os.remove 都行。sandbox 太紧会挡住正常的构建，太松又拦不住范围内的误删。策略是开工前定死的，agent 的需求却随任务变。结果是审批疲劳，用户要么全部批准，要么打开 YOLO 模式。</p>
+<h2 id="论文的方法">论文的方法</h2>
+<p>论文的思路是把信息和控制从 agent 手里挪到文件系统手里，让文件系统直接中介每一次文件操作，并提出 agent-native filesystem 的三个原语：introspect effects、undo mutations、gate accesses。YoloFS 是它们的实现：叠在用户原有文件系统之上的 Linux 内核文件系统，agent 的命令都在它的挂载里执行，改动先不落到真实文件上。staging 把整个会话的改动暂存，用户最后 review 再 commit 或 abort，agent 自己不能提交。snapshots and travel 在每条命令后打快照，告诉 agent 这条命令改了哪些文件，agent 发现不对就 travel 回上一个快照重试。progressive permission 不要求事先写全策略，遇到没见过的路径访问才问用户，用户可以把决定落成按路径继承的规则，之后任何命令碰到这个路径都按规则走。</p>
+<h2 id="实验与结果">实验与结果</h2>
+<p>作者自己做了一套评测方法，记录用户、agent、文件系统三方的交互。在 11 个带隐藏副作用的任务上（跑 linter、清理构建产物这类命令，实际会删源码或覆盖配置），不接 YoloFS 的 baseline 都没有可靠拦住损害；接上之后，Claude Code 在 8 个任务里自己回退，剩下的改动看起来与目标一致，agent 接受了，但 YoloFS 把它们留在暂存区等用户否决。在日常文件操作任务上，YoloFS 的成功率与 Claude Code、Codex、Copilot 相当，高于 Gemini，每任务平均用户交互降到 0.4 次，低于 Claude、Copilot 和 Gemini，与 Codex 持平。性能上它的吞吐与 Ext4 基本一致，快照变多也不变慢。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>这篇工作最值得 MetaInfer 借鉴的是按效果而不是按命令来审查。MetaInfer 现在校验的是提案和 claim，节点 worktree 里的 worker 实际改了哪些文件要等 commit 之后才看得见；YoloFS 提示可以在 worktree 之上加一层按命令粒度的暂存和快照，把 worker 真正动过的文件作为证据指针交给 orchestrator 校验，而 worker 不能自己提交、只有 Host 能提交，这和内核 Executor 是唯一写者一致。progressive permission 也对应人工确认档：不必开工前写全权限，worker 碰到没见过的访问时问一次，决定落成规则。前提是这层中介要足够便宜，节点规模上去之后开销需要先实测。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="2026-12-02.html"><small>上一篇</small><span>ReAct：让大模型一边推理一边行动</span></a>
+      <a class="pager next" href="2026-12-04.html"><small>下一篇</small><span>MFlashKV：让模型提前说出要读哪些 KV</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法怎么解决">现有方法怎么解决</a><a href="#现有方法的不足">现有方法的不足</a><a href="#论文的方法">论文的方法</a><a href="#实验与结果">实验与结果</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

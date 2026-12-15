@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="每天学一点新东西的记录，按日期排列。内容有论文，也有课程讲义、开源项目和产品更新。">
+<title>每日学习 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><strong>每日学习</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="page-intro">
+      <div>
+        <span class="overline">DAILY LOG</span>
+        <h1>每日学习</h1>
+        <p>每天学一点新东西的记录，按日期排列。内容有论文，也有课程讲义、开源项目和产品更新。</p>
+      </div>
+      <span class="source-tag">共 19 篇</span>
+    </div>
+    <h2 class="month-heading">2026 年 12 月</h2>
+      <div class="entry-list">
+        <a class="entry-row" href="2026-12-01.html">
+          <span class="entry-index">12-01</span>
+          <span class="entry-info">
+            <strong>NightWatch：让 GUI Agent 在推理的同时持续盯着屏幕</strong>
+            <span class="entry-en">Don't Sleep, Keep Watch: Proactive Perception for Computer-Use Agents</span>
+            <span class="entry-summary">GUI Agent 的动作总是基于一张过期的截图。NightWatch 用一个 0.8B 的小模型持续监测界面，在大模型推理途中就把它打断。</span>
+            <span class="entry-meta"><span>arXiv 2026</span><span>2026-12-01</span><span>GUI Agent</span><span>感知</span><span>论文</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-12-02.html">
+          <span class="entry-index">12-02</span>
+          <span class="entry-info">
+            <strong>ReAct：让大模型一边推理一边行动</strong>
+            <span class="entry-en">ReAct: Synergizing Reasoning and Acting in Language Models</span>
+            <span class="entry-summary">ReAct 让大模型交错生成推理过程和外部动作，推理负责规划和跟踪进度，动作负责取回参数里没有的知识，在问答、事实核查和交互决策任务上都优于只推理或只行动。</span>
+            <span class="entry-meta"><span>ICLR 2023</span><span>2026-12-02</span><span>Agent</span><span>提示学习</span><span>论文</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-12-03.html">
+          <span class="entry-index">12-03</span>
+          <span class="entry-info">
+            <strong>YoloFS：把文件系统的信息和控制权从 Agent 手里拿回来</strong>
+            <span class="entry-en">Don't Let AI Agents YOLO Your Files: Information and Control in Agent-Native Filesystems</span>
+            <span class="entry-summary">分析 290 份 Agent 误用文件系统的公开报告后，指出用户和 Agent 都看不清命令的文件系统效果、也管不住它；YoloFS 把控制下沉到文件系统，让 Agent 在 11 个带隐藏副作用的任务里自己回退 8 个，并在 112 个日常任务上把用户交互降到 0.4 次。</span>
+            <span class="entry-meta"><span>SOSP 2026</span><span>2026-12-03</span><span>Agent 安全</span><span>文件系统</span><span>论文</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-12-04.html">
+          <span class="entry-index">12-04</span>
+          <span class="entry-info">
+            <strong>MFlashKV：让模型提前说出要读哪些 KV</strong>
+            <span class="entry-en">MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving</span>
+            <span class="entry-summary">稀疏 attention 的读集合只有在本层 attention 之前才确定，远程 SSD 读取来不及藏。MFlashKV 训练 indexer 提前两层给出最终读集合，在 KV 存在 SSD 上的同时拿到接近 HBM 的吞吐。</span>
+            <span class="entry-meta"><span>arXiv 2026</span><span>2026-12-04</span><span>稀疏 attention</span><span>KV Cache</span><span>论文</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-12-07.html">
+          <span class="entry-index">12-07</span>
+          <span class="entry-info">
+            <strong>Agentless：不用 Agent，把修复流程固定下来</strong>
+            <span class="entry-en">Agentless: Demystifying LLM-based Software Engineering Agents</span>
+            <span class="entry-summary">Agentless 不让大模型自己规划和使用工具，而是把仓库级修复固定成定位、修复、验证三个阶段共十个步骤，在 SWE-bench Lite 上以 0.70 美元的平均成本解出 32.00% 的问题，高于所有开源 Agent 方案。</span>
+            <span class="entry-meta"><span>FSE 2025</span><span>2026-12-07</span><span>软件工程 Agent</span><span>程序修复</span><span>论文</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-12-08.html">
+          <span class="entry-index">12-08</span>
+          <span class="entry-info">
+            <strong>Uni3Sim：把大模型推理拆成 Compute、Interconnect、Memory 三层来仿真</strong>
+            
+            <span class="entry-summary">Uni3Sim 不真跑模型，而是把推理框架的执行过程和计算、访存、通信三层的解析模型拼起来，预测 LLM serving 的延迟和吞吐。</span>
+            <span class="entry-meta"><span>开源项目 · 清华 NICS-EFC</span><span>2026-12-08</span><span>推理仿真</span><span>LLM Serving</span><span>开源项目</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-12-09.html">
+          <span class="entry-index">12-09</span>
+          <span class="entry-info">
+            <strong>MeMo：把新知识训进一个小的记忆模型</strong>
+            <span class="entry-en">MeMo: Memory as a Model</span>
+            <span class="entry-summary">MeMo 把新知识用监督微调训进一个小的记忆模型，大模型参数不动、推理时像调用 RAG 一样向它提问，在三个知识密集 benchmark 上优于检索基线，且对检索噪声不敏感。</span>
+            <span class="entry-meta"><span>arXiv 2026</span><span>2026-12-09</span><span>记忆</span><span>知识更新</span><span>论文</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-12-10.html">
+          <span class="entry-index">12-10</span>
+          <span class="entry-info">
+            <strong>OWASP Agentic AI Top 10：把 Agent 的自主性当成攻击面来治理</strong>
+            
+            <span class="entry-summary">OWASP 用 Top 10 的格式列出 agentic 应用里最要紧的十类风险，从目标劫持、身份与权限滥用到级联故障和流氓 Agent，每条都配了可以今天就开始做的缓解措施。</span>
+            <span class="entry-meta"><span>OWASP GenAI Security Project</span><span>2026-12-10</span><span>Agent 安全</span><span>权限治理</span><span>清单</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-12-11.html">
+          <span class="entry-index">12-11</span>
+          <span class="entry-info">
+            <strong>CS2680 第 9 讲：一次 LLM 请求从 token 到流式输出</strong>
+            
+            <span class="entry-summary">用一次请求的六个阶段串起 tokenize、调度、prefill、decode 和流式输出，说明 prefill 卡算力、decode 卡显存带宽，并算出权重、算力和 KV cache 各自卡在哪里。</span>
+            <span class="entry-meta"><span>CS2680 · Harvard</span><span>2026-12-11</span><span>课程</span><span>LLM Serving</span><span>Transformer</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-12-14.html">
+          <span class="entry-index">12-14</span>
+          <span class="entry-info">
+            <strong>GPT-6.3 Astra 的 Persistent mode：一次请求最多跑 24 小时</strong>
+            
+            <span class="entry-summary">Persistent mode 把「想得更久」从 reasoning effort 里拆出来，让一次请求最多跑 24 小时；OpenAI 的系统卡报告它在难任务上明显更准，也报告模型因此更常在该停下时继续往前。</span>
+            <span class="entry-meta"><span>OpenAI</span><span>2026-12-14</span><span>Persistent mode</span><span>推理预算</span><span>长任务</span></span>
+          </span>
+        </a>
+      </div>
+      <h2 class="month-heading">2026 年 11 月</h2>
+      <div class="entry-list">
+        <a class="entry-row" href="2026-11-18.html">
+          <span class="entry-index">11-18</span>
+          <span class="entry-info">
+            <strong>CS2680 第 1 讲：把 Agent 当成一种新的计算机</strong>
+            
+            <span class="entry-summary">哈佛 CS2680 的导览讲：AI 系统与传统系统差在哪、Agent 为什么是系统问题，以及为什么 throughput 不是 Agent 该优化的目标。</span>
+            <span class="entry-meta"><span>CS2680 · Harvard</span><span>2026-11-18</span><span>Agent</span><span>系统</span><span>课程</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-11-19.html">
+          <span class="entry-index">11-19</span>
+          <span class="entry-info">
+            <strong>CS2680 第 2 讲：Claude Code 怎么把无状态的 LLM 变成 Agent</strong>
+            
+            <span class="entry-summary">以 Claude Code 为例拆开一个 coding agent 的 harness：agentic loop、上下文、记忆、工具，以及 skill、MCP、hook、plugin 四种扩展机制。</span>
+            <span class="entry-meta"><span>CS2680 · Harvard</span><span>2026-11-19</span><span>Agent</span><span>harness</span><span>课程</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-11-20.html">
+          <span class="entry-index">11-20</span>
+          <span class="entry-info">
+            <strong>CS2680 第 3 讲：用多 Agent 放大，以及 Software 3.0 的不确定性</strong>
+            
+            <span class="entry-summary">两个插件案例加上四种多 Agent 放大方式，说明同一个模型换一套指令就能改变工作流，也说明不确定性是 Software 3.0 的主线。</span>
+            <span class="entry-meta"><span>CS2680 · Harvard</span><span>2026-11-20</span><span>Agent</span><span>多智能体</span><span>课程</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-11-23.html">
+          <span class="entry-index">11-23</span>
+          <span class="entry-info">
+            <strong>CS2680 第 4 讲：Agent 的工具设计与上下文管理</strong>
+            
+            <span class="entry-summary">这一讲把 Agent 拆成模型、循环、工具和上下文，指出工具设计就是上下文设计，并给出管理上下文窗口的四类手段。</span>
+            <span class="entry-meta"><span>CS2680 · Harvard</span><span>2026-11-23</span><span>Agent</span><span>上下文</span><span>课程</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-11-24.html">
+          <span class="entry-index">11-24</span>
+          <span class="entry-info">
+            <strong>CS2680 第 5 讲：多 Agent 的架构、协调与通信</strong>
+            
+            <span class="entry-summary">这一讲用控制图、任务图、通信图三张图拆解八种多 Agent 架构，指出拆分的收益必须超过规划和通信的开销。</span>
+            <span class="entry-meta"><span>CS2680 · Harvard</span><span>2026-11-24</span><span>Agent</span><span>多 Agent</span><span>课程</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-11-25.html">
+          <span class="entry-index">11-25</span>
+          <span class="entry-info">
+            <strong>CS2680 第 6 讲：Agent 的记忆与可靠性</strong>
+            
+            <span class="entry-summary">这一讲把 Agent 记忆拆成六个设计决策，并把失败按任务描述、harness、模型、工具、环境五类归因，每类给出修法。</span>
+            <span class="entry-meta"><span>CS2680 · Harvard</span><span>2026-11-25</span><span>Agent</span><span>记忆</span><span>课程</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-11-26.html">
+          <span class="entry-index">11-26</span>
+          <span class="entry-info">
+            <strong>Install as app：Artifact 从一次性的产物变成常驻应用</strong>
+            
+            <span class="entry-summary">Anthropic 把 Claude 的 Artifact 装成 Mac 和 Windows 应用，背后是 Artifact 从可分享的工作产物变成用户日常依赖的常驻工具。</span>
+            <span class="entry-meta"><span>Anthropic</span><span>2026-11-26</span><span>Anthropic</span><span>Artifact</span><span>产品</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-11-27.html">
+          <span class="entry-index">11-27</span>
+          <span class="entry-info">
+            <strong>CS2680 第 7 讲：怎么评测一个 Agent</strong>
+            
+            <span class="entry-summary">这一讲说明 Agent 评测的对象是整个系统而不是模型，介绍代表性 benchmark、pass^k 这类一致性指标，以及四层数据泄漏。</span>
+            <span class="entry-meta"><span>CS2680 · Harvard</span><span>2026-11-27</span><span>Agent</span><span>评测</span><span>课程</span></span>
+          </span>
+        </a>
+        <a class="entry-row" href="2026-11-30.html">
+          <span class="entry-index">11-30</span>
+          <span class="entry-info">
+            <strong>CS2680 第 8 讲：Agent 的成本、延迟与 harness 架构</strong>
+            
+            <span class="entry-summary">把 Agent 的成本拆成六个可分别下手的因子，指出每项节省都有反成本，再讲完成时间由关键路径决定，以及单体、模块化、microkernel 三种 harness 架构。</span>
+            <span class="entry-meta"><span>CS2680 · Harvard</span><span>2026-11-30</span><span>课程</span><span>Agent</span><span>成本</span></span>
+          </span>
+        </a>
+      </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

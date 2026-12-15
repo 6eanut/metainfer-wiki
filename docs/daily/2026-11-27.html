@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="这一讲说明 Agent 评测的对象是整个系统而不是模型，介绍代表性 benchmark、pass^k 这类一致性指标，以及四层数据泄漏。">
+<title>CS2680 第 7 讲：怎么评测一个 Agent · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>CS2680 第 7 讲：怎么评测一个 Agent</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-11-27</span>
+          <h1>CS2680 第 7 讲：怎么评测一个 Agent</h1>
+          
+          <div class="page-meta"><span class="meta-item">CS2680 · Harvard</span><span class="meta-item">2026-11-27</span><a class="meta-link" href="https://cs2680.com/slides/7_agent_design_4.pdf" target="_blank" rel="noopener noreferrer">课程讲义 7 ↗</a><span class="chip">Agent</span><span class="chip">评测</span><span class="chip">课程</span></div>
+        </header>
+        <p class="summary">这一讲说明 Agent 评测的对象是整个系统而不是模型，介绍代表性 benchmark、pass^k 这类一致性指标，以及四层数据泄漏。</p>
+        <h2 id="这是什么">这是什么</h2>
+<p>这是哈佛 CS2680（Modern AI Systems: Agents and System Optimizations）2026 秋季第 7 讲的讲义，主题是 Agent 设计的第四部分：评测。讲义回顾了从语言模型基准到 Agent 基准的演变，介绍代表性 benchmark 和指标，再讲评测现在难在哪里。</p>
+<h2 id="讲了什么">讲了什么</h2>
+<p>这一讲的核心是：现在评的不是模型，而是模型、prompt、工具、harness 和环境组成的整个系统，成败要看环境的最终状态。讲义按评测目标给 benchmark 分类：预测文本、给出正确答案、给出更受偏好的回答、产出能跑的代码、完成交互式任务，最后一类才是 Agent 基准，包括 GAIA、WebArena、OSWorld、SWE-bench、τ-bench、Terminal-Bench 和 TheAgentCompany。指标上除了成功率还要看成本和时延，并且要区分 pass@k 与 τ-bench 提出的 pass^k，后者要求同一场景的 k 次独立运行全部成功。讲义还画了一条时间线说明前沿追得很快，SWE-bench Verified 在 22 个月里从 33% 涨到 95%，benchmark 一饱和就得换新的。</p>
+<h2 id="关键点">关键点</h2>
+<p>第一，泄漏不止发生在训练数据里。Agent 评测的泄漏有四层：训练泄漏、评测时泄漏（Agent 自己搜到了答案）、环境泄漏（沙箱暴露未来的 commit 或隐藏测试）、针对公开测试集调 prompt 和 scaffold；工具越真实，泄漏面越大，所以「模型没在测试集上训练过」远不足以说明问题。第二，单轮评测奖励的是自信的猜测。多数 benchmark 给一条完全说明白的指令，没有人在环，而真实工作是含糊的、会中途改的，问一句澄清反而多花步数且不得分。第三，单次运行的分数是噪声不是信号。同一个 Agent 同一个任务，结果都可能不同，所以需要一致性指标；只看最终状态也不够，途中删掉文件、发邮件、花钱都不受惩罚。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>这一讲最值得 MetaInfer 借鉴的是一致性口径。MetaInfer 的节点跑完就封存，一个实验结果好不好没法重跑验证，而讲义提醒同一个 Agent 同一个任务的结果本身就是噪声；也许节点报告里该记录重复运行的次数或置信度，让 curator 在提名时区分跑通一次和稳定复现。泄漏那一条也直接相关：节点在独立 worktree 里跑，但下游节点会把上游的结论当事实继承，如果某个结论来自检索答案而不是实验，整棵子树都会带着这个污染，证据指针里也许该区分来源是实验日志还是外部检索。成本和时延要一起看，也对应 auto.js 的预算与熔断：成功率不该是唯一的指标。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="2026-11-26.html"><small>上一篇</small><span>Install as app：Artifact 从一次性的产物变成常驻应用</span></a>
+      <a class="pager next" href="2026-11-30.html"><small>下一篇</small><span>CS2680 第 8 讲：Agent 的成本、延迟与 harness 架构</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#讲了什么">讲了什么</a><a href="#关键点">关键点</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

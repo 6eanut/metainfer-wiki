@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="EvoTool 把 Agent 的 tool-use 策略拆成 Planner、Selector、Caller、Synthesizer 四个模块，用执行轨迹判断哪个模块该为失败负责，然后只改那一个，在四个 benchmark 上平均比最强基线高 5 分以上。">
+<title>EvoTool：把工具调用拆成四个模块，只改出错的那一个 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link active" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">论文分享</a><span>/</span><strong>EvoTool：把工具调用拆成四个模块，只改出错的那一个</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 论文分享</a>
+        <header class="page-header">
+          <span class="eyebrow">PAPER READING · 11 / 16</span>
+          <h1>EvoTool：把工具调用拆成四个模块，只改出错的那一个</h1>
+          <p class="en-title">EvoTool: Self-Evolving Tool-Use Policy Optimization in LLM Agents via Blame-Aware Mutation and Diversity-Aware Selection</p>
+          <div class="page-meta"><span class="meta-item">arXiv 2026</span><span class="meta-item">2026-11-09</span><a class="meta-link" href="https://arxiv.org/abs/2603.04900" target="_blank" rel="noopener noreferrer">arXiv 2603.04900 ↗</a><span class="chip">tool-use</span><span class="chip">自我进化</span><span class="chip">论文</span></div>
+        </header>
+        <p class="summary">EvoTool 把 Agent 的 tool-use 策略拆成 Planner、Selector、Caller、Synthesizer 四个模块，用执行轨迹判断哪个模块该为失败负责，然后只改那一个，在四个 benchmark 上平均比最强基线高 5 分以上。</p>
+        <h2 id="背景">背景</h2>
+<p>Agent 用工具完成任务是一个多阶段的链条：Planner 把任务拆成子目标，Selector 决定这一步调哪个工具，Caller 照工具文档构造参数并发起调用，Synthesizer 把工具返回的结果合成最终答案。EvoTool 要优化的就是这四个环节各自的说明，也就是 prompt、工具模板这类可编辑的文字，模型权重全程冻结。</p>
+<h2 id="问题">问题</h2>
+<p>任务失败时，Agent 只看得到最终的一个失败信号，不知道是哪个环节出的错。反馈要到整条轨迹结束才出现，而长链条里一个环节的错误会一路传到后面：Selector 选错工具，Caller 的参数和 Synthesizer 的答案就都跟着错，最后只剩一个 0。这就是 credit assignment 问题。</p>
+<h2 id="现有方法怎么解决">现有方法怎么解决</h2>
+<p>现有做法大致分三类。最早是手写的 prompting 模式，比如 ReAct、CoT、Plan-and-Solve，策略靠人设计、不会自己变。之后是 monolithic optimization，把整个 agent prompt 当成一个整体做黑盒搜索，OPRO、PromptBreeder、EvoPrompt 属于这一类。另一类是 single-aspect optimization，只优化其中一个环节：AdaPlanner 只改 planning，DRAFT 和 EasyTool 改工具选择与调用，AnyTool 改选择和答案合成。</p>
+<h2 id="现有方法的不足">现有方法的不足</h2>
+<p>两类自动优化都绕不开「谁该负责」。整体优化把不同环节的行为搅在一起，修好一个错误可能弄坏另一个能力；单环节优化则忽略了错误会跨环节传播。回到刚才的例子：如果真正出错的是 Selector，整体优化可能连本来正确的 Planner 和 Caller 一起改掉，而只优化 Caller 又完全碰不到 Selector 的问题。</p>
+<h2 id="论文的方法">论文的方法</h2>
+<p>EvoTool 的思路是先归责，再只改一处。它先从执行轨迹里抽出结构化的诊断事件，比如工具选得对不对、参数是否合法、工具执行结果如何、最终答案有没有依据，然后交给一个 Blamer LLM 给四个模块各打一个 0 到 1 的责任分，取分数最高的那个当修改目标。接着 Mutator LLM 读失败轨迹和这个判断，写一段自然语言的批评，只改被归责的那个模块的说明，另外三个模块原封不动；改完的子策略只有在这一小批任务上比父策略更好才进入种群。</p>
+<p>选父策略时也不看平均分，而是看谁在留出集上赢过别人：只要某个候选在至少一个任务上拿到最高分就留下，下一轮按它赢的次数决定被抽中的概率，避免种群过早收敛到单一策略。</p>
+<h2 id="实验与结果">实验与结果</h2>
+<p>实验在 ToolBench、RestBench、τ-Bench、BFCL 这几个 benchmark 上做，底座换过两种模型，对照的是 DRAFT、EvoPrompt 这类只优化一个环节，或者把整个 agent prompt 当黑盒搜索的基线。EvoTool 在两种底座上的总体平均都高于最强基线，平均高出 5 分以上，差距在长程、有状态的 τ-Bench 上最大，DRAFT 和 EasyTool 这类只改一处的基线在那里掉得最多。论文还报告它在拿到同样分数的前提下花的 token 更少，学到的策略也能跨数据集、跨模型迁移。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>这篇论文最值得借鉴的是「先归责、再只改一处」，以及用轨迹里的中间信号而不是最终成败。MetaInfer 的 gc 现在是在超时终止之后做 postmortem，L0 branch 把子树压成 BranchReport，两处拿到的都是结果；可以学 EvoTool 从节点事件里抽出结构化诊断，让 postmortem 给出哪个环节该负责的证据指针。另一个可借的是多样性选择：curator 现在按相似度去重、只提名，也许可以改成按「在哪些任务上赢了」来保留互补的分支方向。风险在于归责本身是 LLM 的判断，归错了就会把修改引到错误的部件上，所以证据指针得能校验。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="10-evoteam.html"><small>上一篇</small><span>EvoTeam：让多智能体团队的协作经验按适用范围分装</span></a>
+      <a class="pager next" href="12-dream-rsi.html"><small>下一篇</small><span>Dream-RSI：把跑完的探索历史当模拟器，在里面「做梦」改探索策略</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法怎么解决">现有方法怎么解决</a><a href="#现有方法的不足">现有方法的不足</a><a href="#论文的方法">论文的方法</a><a href="#实验与结果">实验与结果</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

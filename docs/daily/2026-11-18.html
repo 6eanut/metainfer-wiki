@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="哈佛 CS2680 的导览讲：AI 系统与传统系统差在哪、Agent 为什么是系统问题，以及为什么 throughput 不是 Agent 该优化的目标。">
+<title>CS2680 第 1 讲：把 Agent 当成一种新的计算机 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>CS2680 第 1 讲：把 Agent 当成一种新的计算机</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-11-18</span>
+          <h1>CS2680 第 1 讲：把 Agent 当成一种新的计算机</h1>
+          
+          <div class="page-meta"><span class="meta-item">CS2680 · Harvard</span><span class="meta-item">2026-11-18</span><a class="meta-link" href="https://cs2680.com/slides/1_intro.pdf" target="_blank" rel="noopener noreferrer">课程讲义 1 ↗</a><span class="chip">Agent</span><span class="chip">系统</span><span class="chip">课程</span></div>
+        </header>
+        <p class="summary">哈佛 CS2680 的导览讲：AI 系统与传统系统差在哪、Agent 为什么是系统问题，以及为什么 throughput 不是 Agent 该优化的目标。</p>
+        <h2 id="这是什么">这是什么</h2>
+<p>CS2680（Modern AI Systems: Agents and System Optimizations）是哈佛 2026 年秋季第一次开的研究生系统课，要求先修过一门研究生系统课并且做过真实系统。课程分两段：前几讲是基础，讲 LLM 与 Agent 入门、怎么用 Claude Code、怎么设计和优化一个 coding agent；后面大部分讲 LLM 与 Agent 的服务系统，包括 GPU 编程与 kernel、batching 与调度、KV-cache 与 prefix-cache、负载均衡与路由。评分里五个作业占 70%，其中作业 3 和作业 5 按 leaderboard 排名计分。</p>
+<h2 id="讲了什么">讲了什么</h2>
+<p>这一讲真正想立的是两个判断。第一，AI 系统和传统计算机系统不是一回事：计算是异构的，CPU 做 tokenization、kernel launch 和 tool call，GPU 只做矩阵乘；prefill 受算力限制而 decode 受显存带宽限制；执行时间取决于输出长度，所以没法预估；浮点加法不满足结合律，同一个程序跑两次结果可能不同；状态大到模型权重是 GB 到 TB、KV-cache 每个 token 几十到几百 KB。第二，Agent 让这件事更难：一次用户请求会展开成 inference 和 tool call 交替的长链条，步骤之间有依赖，工具延迟差异巨大，状态迅速膨胀，轨迹上任何一点都可能失败。</p>
+<h2 id="关键点">关键点</h2>
+<p>最值得记住的是三句话。Agent 是一种新的计算机：LLM 对应 CPU，context window 对应内存，tools 对应外设，agent harness 对应操作系统，它的编程模型和失效模型都和原来完全不同。Throughput 是错的目标：应该在延迟、成本、资源、可靠性和安全性的约束下最大化任务成功率，token 每秒更高完全可能意味着一个更慢更贵的 Agent，所以真正要看的是每个成功任务的成本。可观测性是一等公民：分布式 trace 在 Agent 上变成一条嵌套的 trajectory，看不见就无从优化。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>最值得借鉴的是「LLM 是新计算机、harness 是操作系统」这个类比，它和 MetaInfer 的分工是同一件事：判断交给 LLM，状态、并发、版本和资源交给确定性代码，Host 是唯一权威。课程把优化目标定成每个成功任务的成本，这一点可以直接落到 <code>host/auto.js</code> 的预算与熔断上：预算应该按「每个跑成的实验花多少」来定，而不是按 token 速率。讲义还把「长任务」对应的系统问题写成 checkpointing 与容错，而 MetaInfer 的节点完成即 commit、封存后只读正是这件事，Git 就是 checkpoint。</p></section>
+        <nav class="lesson-bottom">
+      <span></span>
+      <a class="pager next" href="2026-11-19.html"><small>下一篇</small><span>CS2680 第 2 讲：Claude Code 怎么把无状态的 LLM 变成 Agent</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#讲了什么">讲了什么</a><a href="#关键点">关键点</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

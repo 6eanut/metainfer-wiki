@@ -1,0 +1,12 @@
+{
+  "name": "metainfer-wiki",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MetaInfer 团队的论文分享与每日学习笔记",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "python3 scripts/serve.py",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

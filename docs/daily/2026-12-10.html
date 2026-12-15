@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="OWASP 用 Top 10 的格式列出 agentic 应用里最要紧的十类风险，从目标劫持、身份与权限滥用到级联故障和流氓 Agent，每条都配了可以今天就开始做的缓解措施。">
+<title>OWASP Agentic AI Top 10：把 Agent 的自主性当成攻击面来治理 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>OWASP Agentic AI Top 10：把 Agent 的自主性当成攻击面来治理</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-12-10</span>
+          <h1>OWASP Agentic AI Top 10：把 Agent 的自主性当成攻击面来治理</h1>
+          
+          <div class="page-meta"><span class="meta-item">OWASP GenAI Security Project</span><span class="meta-item">2026-12-10</span><a class="meta-link" href="https://genai.owasp.org/download/52117/?tmstv=1765059207" target="_blank" rel="noopener noreferrer">OWASP 文档 ↗</a><span class="chip">Agent 安全</span><span class="chip">权限治理</span><span class="chip">清单</span></div>
+        </header>
+        <p class="summary">OWASP 用 Top 10 的格式列出 agentic 应用里最要紧的十类风险，从目标劫持、身份与权限滥用到级联故障和流氓 Agent，每条都配了可以今天就开始做的缓解措施。</p>
+        <h2 id="这是什么">这是什么</h2>
+<p>这份文档的准确标题是《OWASP Top 10 for Agentic Applications 2026》，2025 年 12 月发布 Version 2026，由 OWASP GenAI Security Project 的 Agentic Security Initiative 出品。它沿用 OWASP Top 10 的格式，列出 agentic 应用里影响最大的十类威胁，编号 ASI01 到 ASI10，每条给描述、常见漏洞、攻击场景和可落地的缓解措施。</p>
+<h2 id="讲了什么">讲了什么</h2>
+<p>文档自称是「指南针」而不是又一套规范：它把已有的 Agentic AI Threats and Mitigations、OWASP LLM Top 10、NHI Top 10 和 AIVSS 串起来。十类风险从输入、工具与身份、供应链和代码执行，到记忆、Agent 间通信和最终行为，覆盖一次任务从被下指令到出结果的全过程。贯穿全篇的两个判断是：Agent 会放大已有的漏洞，不必要的自主性只会扩大攻击面；可观测性也不再可选，看不见 Agent 在做什么、调了哪些工具，小问题就会变成系统级故障。</p>
+<h2 id="关键点">关键点</h2>
+<p>第一条是 Least-Agency。文档把最小权限和过度授权再往前推一步：不要在不需要的地方部署 agentic 行为，它扩大攻击面而不增加价值。</p>
+<p>第二条是 ASI03 身份与权限滥用：Agent 没有自己受治理的身份，就落在「归属空档」里，真正的最小权限无从执行；多 Agent 系统里内部请求默认被信任，被劫持的低权限 Agent 可以把看起来合法的指令转给高权限 Agent，让后者不复核原始意图就执行。</p>
+<p>第三条是 ASI08 级联故障，它关心的是故障的传播而不是起因：一次幻觉、一条被污染的记忆或一条被篡改的消息，就可能绕过逐步的人工检查并留在持久状态里。最直接的缓解是把规划和执行用独立策略引擎分开，中间放配额和熔断这类爆炸半径限制。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>这份清单最值得 MetaInfer 借鉴的是把「自主性」本身当成需要治理的东西，并要求每个动作都能追溯到意图和证据。ASI03 的跨 Agent 委托信任提示我们，L1 lead 物化后继节点时不能因为提案来自内部专家就免检，claim 仍要走 <code>host/kernel</code> 的原子谓词校验并带证据指针，这和「Host 是唯一权威」是同一条原则。ASI08 的级联故障对应 <code>host/auto.js</code> 的熔断和 <code>host/dispatch</code> 的资源租约：一个跑偏的节点不该顺着一串边把错误扩散成一批子节点；ASI06 建议给持久记忆加来源归属、过期和回滚，这可以落到 <code>host/context</code> 的 ledger 上：台账里的每条假设如果带证据指针和失效条件，就不容易被一次错误结果长期带偏。前提是清单面向对外服务用户的 Agent 产品，MetaInfer 是内部实验工具，威胁模型不完全相同，不必照搬。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="2026-12-09.html"><small>上一篇</small><span>MeMo：把新知识训进一个小的记忆模型</span></a>
+      <a class="pager next" href="2026-12-11.html"><small>下一篇</small><span>CS2680 第 9 讲：一次 LLM 请求从 token 到流式输出</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#讲了什么">讲了什么</a><a href="#关键点">关键点</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

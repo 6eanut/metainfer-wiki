@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="用一次请求的六个阶段串起 tokenize、调度、prefill、decode 和流式输出，说明 prefill 卡算力、decode 卡显存带宽，并算出权重、算力和 KV cache 各自卡在哪里。">
+<title>CS2680 第 9 讲：一次 LLM 请求从 token 到流式输出 · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>CS2680 第 9 讲：一次 LLM 请求从 token 到流式输出</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-12-11</span>
+          <h1>CS2680 第 9 讲：一次 LLM 请求从 token 到流式输出</h1>
+          
+          <div class="page-meta"><span class="meta-item">CS2680 · Harvard</span><span class="meta-item">2026-12-11</span><a class="meta-link" href="https://cs2680.com/slides/9_llm_serving_basics_1.pdf" target="_blank" rel="noopener noreferrer">课程讲义 9 ↗</a><span class="chip">课程</span><span class="chip">LLM Serving</span><span class="chip">Transformer</span></div>
+        </header>
+        <p class="summary">用一次请求的六个阶段串起 tokenize、调度、prefill、decode 和流式输出，说明 prefill 卡算力、decode 卡显存带宽，并算出权重、算力和 KV cache 各自卡在哪里。</p>
+        <h2 id="这是什么">这是什么</h2>
+<p>这是哈佛 CS2680（Modern AI Systems，2026 秋季）第 9 讲，也是 LLM serving 基础的第一讲。讲义用一次请求的生命周期把模型结构、GPU 和成本串起来，目标是建立直觉，不展开实现细节。</p>
+<h2 id="讲了什么">讲了什么</h2>
+<p>一次 LLM 请求分六个阶段：tokenize、调度、prefill、decode、detokenize、流式输出。Prefill 把整段 prompt 一次前向算完，生成 KV cache 和第一个 token，是 compute-bound，决定首 token 延迟；decode 每生成一个 token 就要再前向一次，是 bandwidth-bound，决定每秒出多少 token，所以必须 batch。模型本身是 L 个相同的 transformer block 叠起来：self-attention 让每个 token 读所有更早的 token，FFN 对每个 token 单独做变换，残差流一路穿过所有层。讲义最后用 Llama 3 70B 把权重、算力和 KV cache 三个量算出来，说明它们分别卡住 prefill、decode 和显存。</p>
+<h2 id="关键点">关键点</h2>
+<p>Prefill 和 decode 是两种资源瓶颈，所以要分开优化。连续 batching 让请求在每一步都可以加入或离开，不用等凑满一批；能同时进多少请求由 KV cache 的显存决定，而 KV cache 的大小取决于 KV head 数：Llama 3 70B 的 64 个 query head 共享 8 个 KV head，每 token 320 KB，换成全 multi-head 要 2.5 MB。</p>
+<p>第二个是那组可以随手估算的数字。Llama 3 70B 用 BF16 存权重是 141 GB，每 token 约 141 GFLOPs，KV 每 token 320 KB；一个 80K token 的 prompt，单请求 prefill 要 9.95 秒、占 167 GB 显存，64 个并发时变成 637 秒和 1,779 GB。长 context 的代价同时落在 prefill 时间和显存上。</p>
+<p>第三个是模型结构的变化都在重新分配内存和算力。MoE 让内存随总参数涨、算力随激活参数涨：Mixtral 8x7B 用约五分之一的 FLOPs 达到 Llama 2 70B 的质量，DeepSeek-V3 用约十一分之一的 FLOPs 对标 Llama 3.1 405B，但要 1.7 倍显存。之后的变体多半在动 KV cache：sliding window 把 KV 封顶，MLA 只缓存一个压缩后的 latent，linear attention 和状态空间模型用固定大小的状态取代不断增长的 KV。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>这一讲最值得 MetaInfer 借鉴的是它把「一次请求要花多少时间和显存」算成了具体的数。讲义里 80K token 的 prompt 在单请求和 64 并发下各自的 prefill 时间与显存占用，可以拿来给 <code>host/cluster.js</code> 和 <code>gang-planner.js</code> 的整卡租约与回填做预估：context 长度和并发数一起决定一个节点要占几张卡、大概多久跑完。同一组数字也说明专家上下文压到 12 KB 为什么要紧，KV cache 是按 token 累积的，每个专家多留一段历史，就更难和别的专家挤在同一张卡上。不过讲义只讲单模型单机的 serving，MetaInfer 的多机租约和这些公式之间还隔着调度层的假设，需要实测校正。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="2026-12-10.html"><small>上一篇</small><span>OWASP Agentic AI Top 10：把 Agent 的自主性当成攻击面来治理</span></a>
+      <a class="pager next" href="2026-12-14.html"><small>下一篇</small><span>GPT-6.3 Astra 的 Persistent mode：一次请求最多跑 24 小时</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#这是什么">这是什么</a><a href="#讲了什么">讲了什么</a><a href="#关键点">关键点</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

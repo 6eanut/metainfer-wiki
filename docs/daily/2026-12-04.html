@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#175d4e">
+<meta name="description" content="稀疏 attention 的读集合只有在本层 attention 之前才确定，远程 SSD 读取来不及藏。MFlashKV 训练 indexer 提前两层给出最终读集合，在 KV 存在 SSD 上的同时拿到接近 HBM 的吞吐。">
+<title>MFlashKV：让模型提前说出要读哪些 KV · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23175d4e'/%3E%3Cg fill='none' stroke='%23cbd9af' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M32 20v10M32 30H18v6M32 30h14v6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='6'/%3E%3Ccircle cx='18' cy='41' r='6'/%3E%3Ccircle cx='46' cy='41' r='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><g fill="none" stroke="#cbd9af" stroke-width="2" stroke-linecap="round"><path d="M20 11v7M20 18H10v6M20 18h10v6"/></g><g fill="#fff"><circle cx="20" cy="9" r="4"/><circle cx="10" cy="27" r="4"/><circle cx="30" cy="27" r="4"/></g></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html">首页</a>
+    <a class="nav-link" href="../papers/index.html">论文分享<span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html">每日学习<span class="nav-count">19</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">☰</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>MFlashKV：让模型提前说出要读哪些 KV</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-12-04</span>
+          <h1>MFlashKV：让模型提前说出要读哪些 KV</h1>
+          <p class="en-title">MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving</p>
+          <div class="page-meta"><span class="meta-item">arXiv 2026</span><span class="meta-item">2026-12-04</span><a class="meta-link" href="https://arxiv.org/abs/2612.09588" target="_blank" rel="noopener noreferrer">arXiv 2612.09588 ↗</a><span class="chip">稀疏 attention</span><span class="chip">KV Cache</span><span class="chip">论文</span></div>
+        </header>
+        <p class="summary">稀疏 attention 的读集合只有在本层 attention 之前才确定，远程 SSD 读取来不及藏。MFlashKV 训练 indexer 提前两层给出最终读集合，在 KV 存在 SSD 上的同时拿到接近 HBM 的吞吐。</p>
+        <h2 id="背景">背景</h2>
+<p>多轮 Agent 工作流会把 KV 历史越堆越大，稀疏 attention 减少的只是每一步的计算量，不是要留存的 KV。每层用一个轻量的 indexer 从全部历史里选出 Top-k 个 block 做 attention，但哪些 block 相关在不同轮次、不同 step 之间变化很大，完整历史必须留着。单个会话中位数占 5.48 GB，一个两节点的 serving 单元要托管 1,700 到 4,000 个这样的会话，共 9.4 到 21.9 TB，而一个节点最多 4 TB DRAM。</p>
+<h2 id="问题">问题</h2>
+<p>把 KV 放到分离式的 SSD 池上，读取延迟就藏不住了。一次 4 KiB 读，本地 SSD 中位数 32.3 微秒，走 RoCEv2 到远端是 65.6 微秒；16 个缺失 block 串行发出去要 802.1 微秒，几乎等于一整个 decode 层的时间。模型侧也有毛病：indexer 要给全部历史打分，1M 上下文时它在每层 decode 时间里的占比从 batch 2 的 16% 涨到 batch 128 的 63%。另外每个 token 的 KV 条目只有 256 字节，不到 SSD 4 KiB 的最小读粒度，读一条也要传一整页，93.8% 的字节白传。</p>
+<h2 id="现有方法怎么解决">现有方法怎么解决</h2>
+<p>现有工作大致分三类。一类把完整历史留在 host DRAM，HBM 只放热 KV，如 HiSparse、ECHO。一类把 KV 放到本地 SSD，靠计算和 I/O 重叠掩盖延迟：SolidAttention 复用上一个 step 的选择，Janus 用更早的隐状态预测下一层的读集合，再补读漏掉的 block。另一类是面向稠密 KV 的分层缓存，如 Mooncake、LMCache，读集合在执行前就已知。这些工作都把模型当成黑盒。</p>
+<h2 id="现有方法的不足">现有方法的不足</h2>
+<p>黑盒带来三个卡点。第一，最终读集合只有在本层 attention 之前才定下来，没有留给 I/O 的窗口；Janus 的预测中位数漏掉 12.4% 到 18.0% 的 block，最差的层漏掉将近一半，只能重算一遍再补读，而补读又回到关键路径上。第二，即使预测全对，第二遍 indexer 照样要跑，attention 还得等。第三，索引本身压不下来：index key 量化到 FP4 之后在 1M 上下文仍占单个请求 HBM KV 占用的 95%，而均匀平均池化会把 RULER-32K 多键检索准确率从 81.8% 打到 28.2%。</p>
+<h2 id="论文的方法">论文的方法</h2>
+<p>MFlashKV 把「什么时候选」变成模型的设计选择：训练第 ℓ 层的 indexer 直接读第 ℓ−2 层 MoE 之前的隐状态，选出的 Top-k 就是 attention 真正要用的集合，没有第二遍选择和补读，于是第 ℓ−2 层的 MoE 块加整个第 ℓ−1 层开出一个 1.5 层的窗口。为了让窗口够用，模型侧还有两处改动：可学习的 Softmax Pool 把每四个相邻 index key 合成一个并以 FP4 存储；主分支用共享 KV 的结构配 FP8，一个 16 token 的 block 正好 4 KiB，一次缺失就是一次 SSD 读。存储侧每块 GPU 有一个跨层跨请求共享的 LRU 池；读取由 GPU 通过单边 RDMA 直接写远端 NVMe 队列，提交和完成拆成两个 kernel，中间不占 CPU 和 GPU。</p>
+<h2 id="实验与结果">实验与结果</h2>
+<p>实验在 MiniMax-M4 上做，回放真实的 DeepSWE Agent 会话，KV 历史放在分离式的 SSD 池上，对手是 Janus 这类把模型当黑盒的预测方法和把历史放在 host DRAM 的方案。KV 还放得进 HBM 的并发下，MFlashKV 拿到 all-HBM 吞吐的 99.3%，等待读取的时间只占 decode 时间的很小一部分，而 Janus 的等待占比高得多。并发继续往上推，它的吞吐比把历史放在 host DRAM 的方案高 25.3%，相对 Janus 吞吐更高、median TPOT 更低。模型质量上，post-SFT 之后 AIME 和 MMMU-Pro 与基线基本持平，DeepSWE 还有提升。</p>
+<section class="insight"><h2 id="对-metainfer-的启发">对 MetaInfer 的启发</h2>
+<p>这篇工作最值得借鉴的是：改变上游的产出时机，给下游留出重叠窗口。MetaInfer 里 L0 branch 提前把子树压成 BranchReport、L1 lead 再物化后继节点，就是给下游留窗口；论文的教训是提前产出的必须就是最终结果，否则补正会回到关键路径上，对应到专家的 claim 必须带可校验的原子谓词和证据指针，否则复核就是 Janus 那第二遍 indexer。提交和完成拆开、中间不占资源，也提示 dispatch 里 GPU 租约的签发和归还可以拆开。前提是这个窗口靠继续训练模型换来，MetaInfer 只能靠协议约束 LLM 提前给出最终结论。</p></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="2026-12-03.html"><small>上一篇</small><span>YoloFS：把文件系统的信息和控制权从 Agent 手里拿回来</span></a>
+      <a class="pager next" href="2026-12-07.html"><small>下一篇</small><span>Agentless：不用 Agent，把修复流程固定下来</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar">
+        <div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#问题">问题</a><a href="#现有方法怎么解决">现有方法怎么解决</a><a href="#现有方法的不足">现有方法的不足</a><a href="#论文的方法">论文的方法</a><a href="#实验与结果">实验与结果</a><a href="#对-metainfer-的启发">对 MetaInfer 的启发</a></nav></div>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>
