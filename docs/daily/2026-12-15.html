@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f8a5b">
+<meta name="description" content="机器翻译为什么难，规则、统计、神经网络三代方法各自卡在哪里：规则覆盖不全，统计没见过就不行，RNN 记不住长距离。">
+<title>20261215 Transformer architecture（一） · MetaInfer Wiki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%231f1b2e'/%3E%3Crect x='3' y='1' width='2' height='2' fill='%23ffd23f'/%3E%3Crect x='1' y='5' width='2' height='2' fill='%231f8a5b'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23d6453d'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fbf3dc'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳至正文</a>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<aside class="sidebar">
+  <a href="../index.html" class="brand" aria-label="MetaInfer Wiki 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#ffd23f"/><rect x="0" y="6" width="2" height="2" fill="#1f8a5b"/><rect x="6" y="6" width="2" height="2" fill="#d6453d"/><rect x="3" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="4" y="2" width="1" height="1" fill="#fbf3dc"/><rect x="2" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="5" y="3" width="1" height="1" fill="#fbf3dc"/><rect x="1" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="6" y="4" width="1" height="1" fill="#fbf3dc"/><rect x="0" y="5" width="1" height="1" fill="#fbf3dc"/><rect x="7" y="5" width="1" height="1" fill="#fbf3dc"/></svg></span>
+    <span><strong>MetaInfer</strong><small>WIKI</small></span>
+  </a>
+  <div class="edition">PAPER READING · DAILY LOG</div>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="../index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="1" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="5" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>首页</span></a>
+    <a class="nav-link" href="../papers/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="1" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="3" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="2" y="2" width="1" height="1" fill="currentColor"/><rect x="3" y="2" width="1" height="1" fill="currentColor"/><rect x="4" y="2" width="1" height="1" fill="currentColor"/><rect x="6" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="6" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="1" height="1" fill="currentColor"/><rect x="3" y="4" width="1" height="1" fill="currentColor"/><rect x="4" y="4" width="1" height="1" fill="currentColor"/><rect x="6" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="6" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/></svg><span>论文分享</span><span class="nav-count">16</span></a>
+    <a class="nav-link active" href="../daily/index.html"><svg class="px-icon" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="currentColor"/><rect x="2" y="0" width="1" height="1" fill="currentColor"/><rect x="4" y="0" width="1" height="1" fill="currentColor"/><rect x="6" y="0" width="1" height="1" fill="currentColor"/><rect x="0" y="1" width="1" height="1" fill="currentColor"/><rect x="1" y="1" width="1" height="1" fill="currentColor"/><rect x="2" y="1" width="1" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="4" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="6" y="1" width="1" height="1" fill="currentColor"/><rect x="7" y="1" width="1" height="1" fill="currentColor"/><rect x="0" y="2" width="1" height="1" fill="currentColor"/><rect x="7" y="2" width="1" height="1" fill="currentColor"/><rect x="0" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="3" width="1" height="1" fill="currentColor"/><rect x="3" y="3" width="1" height="1" fill="currentColor"/><rect x="4" y="3" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="0" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="1" height="1" fill="currentColor"/><rect x="0" y="5" width="1" height="1" fill="currentColor"/><rect x="2" y="5" width="1" height="1" fill="currentColor"/><rect x="3" y="5" width="1" height="1" fill="currentColor"/><rect x="4" y="5" width="1" height="1" fill="currentColor"/><rect x="5" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="0" y="6" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="1" height="1" fill="currentColor"/><rect x="2" y="6" width="1" height="1" fill="currentColor"/><rect x="3" y="6" width="1" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/><rect x="5" y="6" width="1" height="1" fill="currentColor"/><rect x="6" y="6" width="1" height="1" fill="currentColor"/><rect x="7" y="6" width="1" height="1" fill="currentColor"/></svg><span>每日学习</span><span class="nav-count">22</span></a>
+  </nav>
+  <div class="sidebar-note">
+    <span class="eyebrow">ABOUT</span>
+    <p>MetaInfer 团队的论文分享与每日学习记录。</p>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+  </div>
+</aside>
+<label class="backdrop" for="nav-toggle" aria-hidden="true"></label>
+<div class="workspace">
+  <header class="topbar">
+    <label class="menu-toggle" for="nav-toggle" aria-label="展开导航">≡</label>
+    <div class="breadcrumb"><a href="../index.html">首页</a><span>/</span><a href="index.html">每日学习</a><span>/</span><strong>20261215 Transformer architecture（一）</strong></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="reader-layout">
+      <article class="reader-body">
+        <a class="back-link" href="index.html">← 每日学习</a>
+        <header class="page-header">
+          <span class="eyebrow">DAILY LOG · 2026-12-15</span>
+          <h1>20261215 Transformer architecture（一）</h1>
+          <p class="en-title">Transformer architecture</p>
+          <div class="page-meta"><span class="meta-item">9_llm_serving_basics_1</span><span class="meta-item">2026-12-15</span><span class="chip">Transformer</span><span class="chip">机器翻译</span><span class="chip">课程</span></div>
+        </header>
+        <h2 id="背景">背景</h2>
+<p>Transformer 是 Google 在 2017 年提出的，最初用来解决机器翻译的问题。</p>
+<p>机器翻译（Machine Translation）：用计算机把一种自然语言自动转换成另一种，比如英译汉、汉译日。</p>
+<ul><li><strong>最直接的办法是查字典</strong>：做一个字典，翻译时让机器查表得到译文</li><li>这个办法行不通，有两个问题<ul><li><strong>不同语言的语序不一样</strong>：<span class="c-gray">同样表达「我吃苹果」，英语是「我 + 吃 + 苹果」，日语是「我 + 苹果 + 吃」</span></li><li><strong>同一个词在不同语境里含义不同</strong>：<span class="c-gray">bank 可以译成「银行」，也可以译成「河岸」，查字典不知道该选哪一个</span></li></ul></li></ul>
+<h2 id="现有方法">现有方法</h2>
+<p><strong>规则驱动</strong>（Rule-Based Machine Translation）：在字典的基础上加人工编写的规则</p>
+<ul><li>语序：总结不同语言的语序规律，写进程序</li><li>语义：写规则帮计算机判断词义<ul><li><span class="c-gray">比如：bank 的上下文里有 river 就译成「河岸」，有 money 就译成「银行」</span></li></ul></li><li>问题：<span class="c-red">人工规则覆盖不了自然语言的所有情况</span>，开发和维护成本很高</li></ul>
+<figure><img src="../img/daily/20261215/01-rule-word-order.png" alt="" loading="lazy"></figure>
+<figure><img src="../img/daily/20261215/02-rule-disambiguate.png" alt="" loading="lazy"></figure>
+<p><strong>统计驱动</strong>（Statistical Machine Translation）：从翻译案例里统计规律</p>
+<ul><li>世界上已经有大量人类翻译好的文本：双语书籍、新闻报道</li><li>核心思想：统计大量双语案例，学习两种语言之间的转换规律</li><li>解决了人工编写的问题，局限是<span class="c-red">语料里没出现过的情况处理不了</span></li></ul>
+<p><strong>神经网络驱动</strong>（Neural Machine Translation）：让神经网络学习语言之间的转换</p>
+<ul><li>训练一个 Encoder + Decoder：English → Encoder → IR → Decoder → 中文</li><li>效果取决于网络结构，经历了 FNN → RNN → LSTM</li><li><strong>FNN</strong>（前馈神经网络）：输入层 x、隐藏层 h、输出层 y，y = model(x)<ul><li>局限：x 是一个词时语义问题解决不了；x 是整句时，固定的模型参数处理不了变长的输入</li></ul></li><li><strong>RNN</strong>（循环神经网络）：每一步把上一步的隐藏状态传下来<ul><li>局限：<span class="c-red">长距离依赖</span>，I 和 apple 之间隔太多词信息就丢了；<span class="c-red">计算从并行变成串行</span></li></ul></li><li><strong>LSTM</strong>：多了一条贯穿所有单元的状态通道<ul><li>局限：长距离依赖没有根本解决，仍然是串行</li></ul></li></ul>
+<figure><img src="../img/daily/20261215/03-fnn-rnn.png" alt="" loading="lazy"></figure>
+<figure><img src="../img/daily/20261215/04-rnn-lstm.png" alt="" loading="lazy"></figure>
+<section class="insight"><h2 id="启发">启发</h2>
+<ul><li>三代方法的局限一个接一个：规则覆盖不全，统计没见过就不行，RNN 记不住长距离</li><li>串行是 RNN 的硬伤：前一个词没算完，后一个词不能开始，GPU 的并行能力用不上</li><li>放到 MetaInfer 上：节点之间的依赖决定了哪些能并行，DAG 的形状比单个节点的算子更重要</li><li>先想清楚任务的结构，再选模型结构</li></ul></section>
+        <nav class="lesson-bottom">
+      <a class="pager" href="2026-12-14.html"><small>← 上一篇</small><span>20261214 Persistent Mode</span></a>
+      <a class="pager next" href="2026-12-16.html"><small>下一篇 →</small><span>20261216 Transformer architecture（二）</span></a>
+    </nav>
+      </article>
+      <aside class="reader-sidebar"><div class="panel"><h3>本页目录</h3><nav class="toc"><a href="#背景">背景</a><a href="#现有方法">现有方法</a><a href="#启发">启发</a></nav></div></aside>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MetaInfer Wiki · 论文分享与每日学习笔记</span>
+    <a href="https://github.com/6eanut/metainfer-wiki" target="_blank" rel="noopener noreferrer">在 GitHub 上编辑 ↗</a>
+  </footer>
+</div>
+</body>
+</html>

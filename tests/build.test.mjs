@@ -86,7 +86,7 @@ test('escapeHtml 转义五个特殊字符', () => {
 test('build 生成首页、两个板块索引和每页 HTML', () => {
   const result = build();
   assert.equal(result.papers, 16, '论文板块应有 16 篇');
-  assert.equal(result.daily, 19, '每日板块应有 19 篇');
+  assert.equal(result.daily, 22, '每日板块应有 22 篇');
 });
 
 test('build 生成根目录跳转页和 404 页', () => {

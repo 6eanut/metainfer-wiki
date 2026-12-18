@@ -535,7 +535,7 @@ ${papers.slice(0, 6).map((p, i) => row(p, i)).join('\n')}
     </div>`;
   return page({
     title: '首页',
-    description: SITE.description,
+    description: `MetaInfer 团队的论文分享与每日学习记录：${papers.length} 篇分享论文和 ${daily.length} 天学习笔记，每篇只讲思想，最后落到和 MetaInfer 的关系。`,
     root: '',
     active: 'home',
     breadcrumb: `<strong>首页</strong>`,
