@@ -28,7 +28,6 @@ python3 scripts/serve.py  # 打开 http://localhost:2681
 | `content/papers/` | 16 篇分享论文，每篇一个 Markdown 文件，文件名以序号开头 |
 | `content/daily/` | 每日学习记录，文件名是日期 |
 | `static/img/daily/` | 每日学习页面里的图片 |
-| `static/fonts/` | 像素字体（缺文件时回退到系统字体） |
 | `static/style.css` | 站点样式 |
 | `build.mjs` | 零依赖的静态站点生成器 |
 | `docs/` | 生成出来的静态站点，GitHub Pages 从这里发布 |
